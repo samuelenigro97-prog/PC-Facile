@@ -1432,9 +1432,9 @@ Describe 'Integrita'' chiamate funzioni, parametri winget e fallback catalogo ap
         Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools/telecomando.ps1') | Should -BeTrue
         Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'remote/commands.json') | Should -BeTrue
     }
-    It 'espone il launcher dedicato PC Facile Post Vendita.bat nella cartella e supporta -PostVendita senza doppio selettore nel pannello' {
+    It 'espone il launcher dedicato Post Vendita.bat nella cartella e supporta -PostVendita senza doppio selettore nel pannello' {
         $html = Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'pannello/pannello-operatore.html') -Raw
-        $launcherPv = Join-Path (Split-Path $PSScriptRoot -Parent) 'PC Facile Post Vendita.bat'
+        $launcherPv = Join-Path (Split-Path $PSScriptRoot -Parent) 'Post Vendita.bat'
         Test-Path -LiteralPath $launcherPv | Should -BeTrue
         (Get-Content -LiteralPath $launcherPv -Raw) | Should -Match '-PostVendita'
         $html | Should -Not -Match 'btnModePostVendita'

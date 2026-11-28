@@ -29,7 +29,7 @@ param(
     [string]$LauncherPath,
     # Evita loop infiniti dopo un auto-aggiornamento post-connessione.
     [switch]$NoSelfUpdate,
-    # Avvio dedicato dalla cartella ("PC Facile Post Vendita.bat"): solo operazioni essenziali da OEM.
+    # Avvio dedicato dalla cartella ("Post Vendita.bat"): solo operazioni essenziali da OEM.
     [switch]$PostVendita,
     # Parametri delle vecchie modalita' (-Espresso, -Manuale, -Menu, -AgenteIA,
     # -Migrazione, -Veloce...): accettati e IGNORATI, il flusso e' uno solo.
@@ -4660,7 +4660,6 @@ function Open-PannelloOperatore {
     </script>
 </body>
 </html>
-
 "@
         $html = $html.Replace('Script PC Facile non collegato', "Script PC Facile v$SCRIPT_VERSION")
         if ($Global:ModalitaPostVendita) {
