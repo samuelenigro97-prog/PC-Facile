@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.6 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.7 (2026-12-03)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -1930,7 +1930,7 @@ function Start-ServerPannello {
         }
         if ($Global:ModalitaPostVendita) {
             $Global:PannelloSync.Modalita = 'POSTVENDITA'
-            foreach ($kSkip in @('office', 'app', 'runtime', 'ripristino', 'pulizia', 'driver', 'aggiorna', 'diagnostica')) {
+            foreach ($kSkip in @('office', 'app', 'runtime', 'ripristino', 'pulizia', 'diagnostica')) {
                 $Global:PannelloSync.Saltati[$kSkip] = $true
                 if ($Global:PannelloStatus -and $Global:PannelloStatus.Tasks -and $Global:PannelloStatus.Tasks.Contains($kSkip)) {
                     $Global:PannelloStatus.Tasks[$kSkip].Stato = 'skipped'
@@ -2412,7 +2412,7 @@ function Start-ServerPannello {
                         try { $dati = $body | ConvertFrom-Json } catch {}
                         $mod = if ($dati -and $dati.Modalita -and ([string]$dati.Modalita).ToUpper() -eq 'POSTVENDITA') { 'POSTVENDITA' } else { 'COMPLETA' }
                         $Sync.Modalita = $mod
-                        $passiNonEssenziali = @('office', 'app', 'ripristino', 'pulizia', 'driver', 'aggiorna', 'diagnostica')
+                        $passiNonEssenziali = @('office', 'app', 'ripristino', 'pulizia', 'diagnostica')
                         try {
                             $stObj = $Sync.StatusJson | ConvertFrom-Json
                             if ($stObj -and $stObj.Tasks) {
@@ -2724,8 +2724,6 @@ function Open-PannelloOperatore {
         body.post-vendita #task-runtime,
         body.post-vendita #task-app,
         body.post-vendita #task-pulizia,
-        body.post-vendita #task-driver,
-        body.post-vendita #task-aggiorna,
         body.post-vendita #task-cyber { display: none !important; }
 
         .container {
@@ -4787,7 +4785,7 @@ function Set-DatiCliente {
             $Global:SceltaOffice = '5'
             if ($Global:PannelloSync) {
                 $Global:PannelloSync.Modalita = 'POSTVENDITA'
-                foreach ($kSkip in @('office', 'app', 'ripristino', 'pulizia', 'driver', 'aggiorna', 'diagnostica')) {
+                foreach ($kSkip in @('office', 'app', 'ripristino', 'pulizia', 'diagnostica')) {
                     $Global:PannelloSync.Saltati[$kSkip] = $true
                 }
             }
