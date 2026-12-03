@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.5 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.6 (2026-12-03)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -1738,6 +1738,52 @@ public class WinSplit {
     }
 }
 
+function Update-GitHubLiveLog {
+    param([switch]$ChiudiSeOk, [string]$ExtraJson = '')
+    if ($Test -or $Global:Test -or $env:PESTER_TEST) { return }
+    try {
+        if (-not $Global:GhTokenChecked) {
+            $Global:GhTokenChecked = $true
+            $tok = $env:PCFACILE_GH_TOKEN
+            if (-not $tok) {
+                foreach ($d in @($Global:TargetDir, $PSScriptRoot)) {
+                    if ($d -and (Test-Path -LiteralPath (Join-Path $d 'github-token.txt'))) {
+                        $tok = (Get-Content -LiteralPath (Join-Path $d 'github-token.txt') -Raw -ErrorAction SilentlyContinue).Trim()
+                        if ($tok) { break }
+                    }
+                }
+            }
+            $Global:GhToken = $tok
+        }
+        if (-not $Global:GhToken -or -not $Global:PannelloStatus) { return }
+        $st = $Global:PannelloStatus
+        $righe = @("### Live PC Facile v$SCRIPT_VERSION ($($st.Modalita))", "- **Fase:** $($st.FaseCorrente) ($($st.Percentuale)%)", "- **PC:** $($env:COMPUTERNAME)")
+        if ($st.Tasks) {
+            $righe += ""
+            foreach ($k in $st.Tasks.Keys) {
+                $t = $st.Tasks[$k]
+                $righe += "- **$k** [$($t.Stato)]: $($t.Dettaglio)"
+            }
+        }
+        if ($Global:ErroriImprevisti -and $Global:ErroriImprevisti.Count -gt 0) {
+            $righe += "`n#### Errori imprevisti ($($Global:ErroriImprevisti.Count))"
+            foreach ($e in $Global:ErroriImprevisti) { $righe += "- [riga $($e.Riga)] $($e.Messaggio)" }
+        }
+        if ($ExtraJson) { $righe += "`n``````json`n$ExtraJson`n``````" }
+        $hdr = @{ Authorization = "Bearer $($Global:GhToken)"; Accept = "application/vnd.github+json"; "User-Agent" = "PC-Facile" }
+        if (-not $Global:GhIssueNumber) {
+            $body = (@{ title = "[Live] $($env:COMPUTERNAME) - v$SCRIPT_VERSION ($($st.Modalita))"; body = ($righe -join "`n"); labels = @("auto-log") } | ConvertTo-Json -Depth 3)
+            $res = Invoke-RestMethod -Uri "https://api.github.com/repos/samuelenigro97-prog/PC-Facile/issues" -Method Post -Headers $hdr -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -ContentType "application/json; charset=utf-8" -TimeoutSec 5 -ErrorAction Stop
+            if ($res.number) { $Global:GhIssueNumber = $res.number }
+        } else {
+            $obj = @{ body = ($righe -join "`n") }
+            if ($ChiudiSeOk) { $obj.state = "closed" }
+            $body = ($obj | ConvertTo-Json -Depth 3)
+            Invoke-RestMethod -Uri "https://api.github.com/repos/samuelenigro97-prog/PC-Facile/issues/$($Global:GhIssueNumber)" -Method Patch -Headers $hdr -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -ContentType "application/json; charset=utf-8" -TimeoutSec 5 -ErrorAction SilentlyContinue | Out-Null
+        }
+    } catch {}
+}
+
 function Update-PannelloStatus {
     param(
         [string]$TaskId = "",
@@ -1823,6 +1869,7 @@ function Update-PannelloStatus {
             }
             if ($Stato) { $Global:PannelloStatus.Tasks[$TaskId].Stato = $Stato }
             if ($Dettaglio) { $Global:PannelloStatus.Tasks[$TaskId].Dettaglio = $Dettaglio }
+            if ($Stato -in @('running', 'error', 'done')) { Update-GitHubLiveLog }
         }
 
         # Aggiorna il titolo della finestra console con percentuale e fase
@@ -11526,19 +11573,12 @@ if ($RunReale) {
                     Copy-Item -LiteralPath "$baseLog.csv"  -Destination (Join-Path $usbLogDir (Split-Path "$baseLog.csv"  -Leaf)) -Force -ErrorAction SilentlyContinue
                 }
                 $haErrori = ($Global:ErroriImprevisti.Count -gt 0) -or (@($Report | Where-Object { $_.Esito -match 'Errore|KO|Fallit' }).Count -gt 0)
-                if ($haErrori -and -not $Test -and -not $env:PESTER_TEST) {
-                    $ghToken = $env:PCFACILE_GH_TOKEN
-                    if (-not $ghToken -and $usbLogBase) {
-                        $tokFile = Join-Path $usbLogBase "github-token.txt"
-                        if (Test-Path -LiteralPath $tokFile) { $ghToken = (Get-Content -LiteralPath $tokFile -Raw -ErrorAction SilentlyContinue).Trim() }
-                    }
-                    if ($ghToken) {
-                        $modelloPc = if ($hwInfo.Modello) { "$($hwInfo.Modello)" } else { "PC" }
-                        $bodyMd = "### Log automatico PC Facile v$SCRIPT_VERSION`n- **Modello:** $modelloPc`n- **Sistema:** $($logObj.sistema)`n- **Winget:** $($logObj.winget)`n`n``````json`n$($logObj | ConvertTo-Json -Depth 5)`n``````"
-                        $payload = (@{ title = "[Auto-Log] $modelloPc - v$SCRIPT_VERSION"; body = $bodyMd; labels = @("auto-log") } | ConvertTo-Json -Depth 3)
-                        $hdr = @{ Authorization = "Bearer $ghToken"; Accept = "application/vnd.github+json"; "User-Agent" = "PC-Facile" }
-                        Invoke-RestMethod -Uri "https://api.github.com/repos/samuelenigro97-prog/PC-Facile/issues" -Method Post -Headers $hdr -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) -ContentType "application/json; charset=utf-8" -TimeoutSec 10 -ErrorAction SilentlyContinue | Out-Null
-                        Write-OK "Log errori inviato automaticamente su GitHub."
+                if (-not $Test -and -not $env:PESTER_TEST) {
+                    if ($haErrori) {
+                        Update-GitHubLiveLog -ExtraJson ($logObj | ConvertTo-Json -Depth 5)
+                        if ($Global:GhIssueNumber) { Write-OK "Log errori inviato automaticamente su GitHub (#$($Global:GhIssueNumber))." }
+                    } elseif ($Global:GhIssueNumber) {
+                        Update-GitHubLiveLog -ChiudiSeOk
                     }
                 }
             } catch {}
