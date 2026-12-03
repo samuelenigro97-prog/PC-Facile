@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.3 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.4 (2026-12-03)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -11524,6 +11524,22 @@ if ($RunReale) {
                     if (-not (Test-Path -LiteralPath $usbLogDir)) { New-Item -Path $usbLogDir -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null }
                     Copy-Item -LiteralPath "$baseLog.json" -Destination (Join-Path $usbLogDir (Split-Path "$baseLog.json" -Leaf)) -Force -ErrorAction SilentlyContinue
                     Copy-Item -LiteralPath "$baseLog.csv"  -Destination (Join-Path $usbLogDir (Split-Path "$baseLog.csv"  -Leaf)) -Force -ErrorAction SilentlyContinue
+                }
+                $haErrori = ($Global:ErroriImprevisti.Count -gt 0) -or (@($Report | Where-Object { $_.Esito -match 'Errore|KO|Fallit' }).Count -gt 0)
+                if ($haErrori -and -not $Test -and -not $env:PESTER_TEST) {
+                    $ghToken = $env:PCFACILE_GH_TOKEN
+                    if (-not $ghToken -and $usbLogBase) {
+                        $tokFile = Join-Path $usbLogBase "github-token.txt"
+                        if (Test-Path -LiteralPath $tokFile) { $ghToken = (Get-Content -LiteralPath $tokFile -Raw -ErrorAction SilentlyContinue).Trim() }
+                    }
+                    if ($ghToken) {
+                        $modelloPc = if ($hwInfo.Modello) { "$($hwInfo.Modello)" } else { "PC" }
+                        $bodyMd = "### Log automatico PC Facile v$SCRIPT_VERSION`n- **Modello:** $modelloPc`n- **Sistema:** $($logObj.sistema)`n- **Winget:** $($logObj.winget)`n`n``````json`n$($logObj | ConvertTo-Json -Depth 5)`n``````"
+                        $payload = (@{ title = "[Auto-Log] $modelloPc - v$SCRIPT_VERSION"; body = $bodyMd; labels = @("auto-log") } | ConvertTo-Json -Depth 3)
+                        $hdr = @{ Authorization = "Bearer $ghToken"; Accept = "application/vnd.github+json"; "User-Agent" = "PC-Facile" }
+                        Invoke-RestMethod -Uri "https://api.github.com/repos/samuelenigro97-prog/PC-Facile/issues" -Method Post -Headers $hdr -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) -ContentType "application/json; charset=utf-8" -TimeoutSec 10 -ErrorAction SilentlyContinue | Out-Null
+                        Write-OK "Log errori inviato automaticamente su GitHub."
+                    }
                 }
             } catch {}
         } catch {
