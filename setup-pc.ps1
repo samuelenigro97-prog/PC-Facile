@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.4 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.5 (2026-12-03)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -5381,9 +5381,9 @@ function Install-AppDirectFallback {
             Remove-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
             Write-Info "Scarico installer ufficiale $Nome ($u)..."
             if (Test-Path -LiteralPath $curlBin) {
-                & $curlBin -fL --retry 2 --connect-timeout 15 --max-time 600 -sS -A "Mozilla/5.0" -o $dest $u 2>$null
+                & $curlBin -fL --retry 1 --connect-timeout 15 --max-time 180 --speed-limit 10240 --speed-time 20 -sS -A "Mozilla/5.0" -o $dest $u 2>$null
             } else {
-                Invoke-WebRequest -Uri $u -OutFile $dest -UseBasicParsing -TimeoutSec 600 -ErrorAction Stop
+                Invoke-WebRequest -Uri $u -OutFile $dest -UseBasicParsing -TimeoutSec 180 -ErrorAction Stop
             }
             if ((Test-Path -LiteralPath $dest) -and ((Get-Item -LiteralPath $dest).Length -gt 102400)) {
                 # Verifica magic byte (MZ per .exe o D0CF per .msi) per scartare pagine HTML di errore
