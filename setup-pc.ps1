@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.2 (2026-11-28)"
+$SCRIPT_VERSION = "13.30.3 (2026-12-03)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -7206,6 +7206,7 @@ function Invoke-WingetConBarra {
         $ultimoBeat = 0
         while (-not $p.HasExited) {
             if ($Global:PannelloSync -and $Global:PannelloSync.SkipCurrent) {
+                $Global:PannelloSync.SkipCurrent = $false
                 Write-Host ""
                 Write-Info "Operazione '$Nome' saltata dall'operatore dal pannello."
                 try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {}
@@ -8101,6 +8102,11 @@ function Installa-Pacchetto {
             $ritentoSenzaSorgente = $true
             $sorgente = @()
             continue
+        }
+
+        if ($codeInstall -eq -9998) {
+            Add-Report "$Nome (installazione)" "Saltato"
+            return
         }
 
         # Se un pacchetto (Spotify, WhatsApp Store 9NKSQGP7F2NH, AIMP 404, ecc.) fallisce al primo
