@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.8 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.9 (2026-12-03)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -2361,6 +2361,11 @@ function Start-ServerPannello {
                                 Invia $res 200 $respObj
                             }
                         }
+                    } elseif ($req.HttpMethod -eq 'POST' -and $percorso -eq '/segnala') {
+                        try { Update-GitHubLiveLog } catch {}
+                        $respBytes = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+                        $res.StatusCode = 200; $res.ContentType = 'application/json; charset=utf-8'; $res.ContentLength64 = $respBytes.Length
+                        $res.OutputStream.Write($respBytes, 0, $respBytes.Length)
                     } elseif ($req.HttpMethod -eq 'POST' -and $percorso -eq '/skip') {
                         $reader = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
                         $body = $reader.ReadToEnd()
@@ -3530,6 +3535,7 @@ function Open-PannelloOperatore {
                         <div><span class="muted">Ora:</span> <span id="currentFaseText" class="current-fase">In attesa dello script</span></div>
                         <div id="currentDetailText" class="current-detail"></div>
                     </div>
+                    <button type="button" id="btnInviaLog" class="btn-skip-task" style="background:#0f294a; border-color:#38bdf8; color:#bae6fd; padding:6px 12px; font-size:13px;" onclick="inviaLogOra(this)">Invia log</button>
                     <button type="button" id="btnSkipCurrent" class="btn-skip-task" style="display:none; background:#431407; border-color:#EE7203; color:#fed7aa; padding:6px 12px; font-size:13px;" onclick="saltaOperazione('current')">Salta operazione in corso &#10140;</button>
                 </div>
             </div>
@@ -4126,6 +4132,15 @@ function Open-PannelloOperatore {
         }
 
         var currentModalita = 'COMPLETA';
+
+        function inviaLogOra(btn) {
+            if (!btn) return;
+            var orig = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Invio...';
+            fetchConTimeout(SERVER + '/segnala', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, 6000)
+                .then(function () { btn.textContent = 'Inviato!'; setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2500); })
+                .catch(function () { btn.textContent = 'Errore'; setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2500); });
+        }
 
         function applicaUiModalita(mod) {
             currentModalita = (mod === 'POSTVENDITA') ? 'POSTVENDITA' : 'COMPLETA';
@@ -5445,6 +5460,16 @@ function Install-AppDirectFallback {
                     continue
                 }
                 $okOff = Install-OfflinePackage -FilePath $dest -Nome $Nome
+                if ($okOff) {
+                    try {
+                        $usbOff = if ($Global:TargetDir -and (Test-CartellaKitUSB $Global:TargetDir)) { $Global:TargetDir } elseif ($PSScriptRoot -and (Test-CartellaKitUSB $PSScriptRoot)) { $PSScriptRoot } else { $null }
+                        if ($usbOff) {
+                            $offDir = Join-Path $usbOff "offline"
+                            if (-not (Test-Path -LiteralPath $offDir)) { New-Item -Path $offDir -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null }
+                            Copy-Item -LiteralPath $dest -Destination (Join-Path $offDir (Split-Path $dest -Leaf)) -Force -ErrorAction SilentlyContinue
+                        }
+                    } catch {}
+                }
                 Remove-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
                 if ($okOff) { return $true }
                 break

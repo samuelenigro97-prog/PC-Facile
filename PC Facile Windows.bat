@@ -3,6 +3,14 @@ title PC Facile
 set "SCRIPT_DIR=%~dp0"
 set "SCRIPT_PATH=%~f0"
 cd /d "%SCRIPT_DIR%" >nul 2>&1
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy" /v SkuPolicyRequired 2>nul | find "0x1" >nul && (
+    echo.
+    echo  [!] WINDOWS IN MODALITA' S ^(S MODE^): blocca gli script esterni.
+    echo      Disattivala da Impostazioni ^> Sistema ^> Attivazione, poi rilancia PC Facile.
+    start "" ms-settings:activation
+    pause
+    exit /b 1
+)
 REM ============================================================
 REM  PC Facile Windows.bat - launcher ottimizzato 1-Click per setup-pc.ps1
 REM  - Elevazione amministratore immediata (UN SOLO prompt UAC)

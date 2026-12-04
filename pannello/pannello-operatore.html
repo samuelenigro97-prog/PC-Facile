@@ -867,6 +867,7 @@
                         <div><span class="muted">Ora:</span> <span id="currentFaseText" class="current-fase">In attesa dello script</span></div>
                         <div id="currentDetailText" class="current-detail"></div>
                     </div>
+                    <button type="button" id="btnInviaLog" class="btn-skip-task" style="background:#0f294a; border-color:#38bdf8; color:#bae6fd; padding:6px 12px; font-size:13px;" onclick="inviaLogOra(this)">Invia log</button>
                     <button type="button" id="btnSkipCurrent" class="btn-skip-task" style="display:none; background:#431407; border-color:#EE7203; color:#fed7aa; padding:6px 12px; font-size:13px;" onclick="saltaOperazione('current')">Salta operazione in corso &#10140;</button>
                 </div>
             </div>
@@ -1463,6 +1464,15 @@
         }
 
         var currentModalita = 'COMPLETA';
+
+        function inviaLogOra(btn) {
+            if (!btn) return;
+            var orig = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Invio...';
+            fetchConTimeout(SERVER + '/segnala', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, 6000)
+                .then(function () { btn.textContent = 'Inviato!'; setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2500); })
+                .catch(function () { btn.textContent = 'Errore'; setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2500); });
+        }
 
         function applicaUiModalita(mod) {
             currentModalita = (mod === 'POSTVENDITA') ? 'POSTVENDITA' : 'COMPLETA';
