@@ -1004,9 +1004,9 @@ Describe 'Avvio unico: niente menu ne'' modalita'' alternative' {
     It 'il server locale accetta solo il pannello aperto dallo script (niente GitHub Pages)' {
         $script:Src | Should -Not -Match 'github\.io'
     }
-    It 'Office e i passi manuali aspettano i dati del cliente (Wait-DatiCliente) in fase 1, la fase 2 no' {
+    It 'Office e i passi manuali aspettano i dati del cliente (Wait-DatiCliente) in fase 2, le fasi 1 e 3 no' {
         $script:Src | Should -Match "Wait-DatiCliente -Motivo `"Office dipende"
-        $script:Src | Should -Match 'if \(\$voce\.Gruppo -eq 1\) \{'
+        $script:Src | Should -Match 'if \(\$voce\.Gruppo -eq 2\) \{'
     }
 }
 
@@ -1185,9 +1185,10 @@ Describe 'PC Facile Windows.bat - rilevamento McAfee' -Skip:($env:OS -ne 'Window
     }
 }
 
-# Ordine dei passi: fase 1 dati cliente, Office e attivazioni (office, nome, account,
-# officeattiva, antivirus, cyber), fase 2 automatica (lingua, ripristino, avprova,
-# app, pulizia, driver, aggiorna) cosi' poi prosegue diretto fino alla fine.
+# Ordine dei passi: fase 1 preliminari automatici (lingua, pulizia,
+# ripristino), fase 2 dati cliente, Office e attivazioni (avprova, everyday,
+# office, nome, account, officeattiva, antivirus, cyber), fase 3 automatica
+# (app, driver, aggiorna) cosi' poi prosegue diretto fino alla fine.
 # Stesso ordine nel pannello (script e pannello/pannello-operatore.html).
 Describe 'Ordine dei passi e pannello' {
     BeforeAll {
@@ -1206,24 +1207,29 @@ Describe 'Ordine dei passi e pannello' {
         $blocco = $blocco.Substring(0, $blocco.IndexOf('"diagnostica"') + 40)
         $script:TaskScript = @([regex]::Matches($blocco, '"([a-z]+)"\s*=\s*\[ordered\]') | ForEach-Object { $_.Groups[1].Value })
     }
-    It 'la lingua apre la fase automatica e gli aggiornamenti vengono dopo i driver' {
-        $fase2 = @($script:Passi | Where-Object { $_.Gruppo -eq 2 } | ForEach-Object { $_.Id })
-        $fase2[0] | Should -Be 'lingua'
+    It 'la lingua apre i preliminari e gli aggiornamenti vengono dopo i driver' {
+        $fase1 = @($script:Passi | Where-Object { $_.Gruppo -eq 1 } | ForEach-Object { $_.Id })
+        $fase1[0] | Should -Be 'lingua'
         [array]::IndexOf($script:Ids, 'driver') | Should -BeLessThan ([array]::IndexOf($script:Ids, 'aggiorna'))
     }
-    It 'fase 1 = rimozione AV di prova, dati cliente, Everyday Digital e attivazioni (avprova -> cyber), fase 2 = automatica (lingua -> aggiorna)' {
+    It 'fase 1 = preliminari (lingua -> ripristino), fase 2 = dati cliente e attivazioni (avprova -> cyber), fase 3 = automatica (app -> aggiorna)' {
         $gruppi = @($script:Passi | ForEach-Object { [int]$_.Gruppo })
         for ($i = 1; $i -lt $gruppi.Count; $i++) { $gruppi[$i] | Should -BeGreaterOrEqual $gruppi[$i - 1] }
         $fase1 = @($script:Passi | Where-Object { $_.Gruppo -eq 1 } | ForEach-Object { $_.Id })
-        ($fase1 -join ',') | Should -Be 'avprova,everyday,office,nome,account,officeattiva,antivirus,cyber'
+        ($fase1 -join ',') | Should -Be 'lingua,pulizia,ripristino'
         $fase2 = @($script:Passi | Where-Object { $_.Gruppo -eq 2 } | ForEach-Object { $_.Id })
-        ($fase2 -join ',') | Should -Be 'lingua,ripristino,app,pulizia,driver,aggiorna'
+        ($fase2 -join ',') | Should -Be 'avprova,everyday,office,nome,account,officeattiva,antivirus,cyber'
+        $fase3 = @($script:Passi | Where-Object { $_.Gruppo -eq 3 } | ForEach-Object { $_.Id })
+        ($fase3 -join ',') | Should -Be 'app,driver,aggiorna'
     }
-    It 'Rimozione antivirus di prova (avprova) apre la procedura (passo 1) subito prima di Unieuro Everyday Digital' {
+    It 'la lingua apre i preliminari, avprova apre la fase operatore subito prima di Unieuro Everyday Digital' {
         $fase1 = @($script:Passi | Where-Object { $_.Gruppo -eq 1 } | ForEach-Object { $_.Id })
-        $fase1[0] | Should -Be 'avprova'
-        $fase1[1] | Should -Be 'everyday'
-        [array]::IndexOf($script:Ids, 'cyber') | Should -BeLessThan ([array]::IndexOf($script:Ids, 'lingua'))
+        $fase1[0] | Should -Be 'lingua'
+        $fase2 = @($script:Passi | Where-Object { $_.Gruppo -eq 2 } | ForEach-Object { $_.Id })
+        $fase2[0] | Should -Be 'avprova'
+        $fase2[1] | Should -Be 'everyday'
+        [array]::IndexOf($script:Ids, 'lingua') | Should -BeLessThan ([array]::IndexOf($script:Ids, 'avprova'))
+        [array]::IndexOf($script:Ids, 'cyber') | Should -BeLessThan ([array]::IndexOf($script:Ids, 'app'))
     }
     It 'ogni passo ha un id unico e un task presente nel pannello (script e HTML)' {
         @($script:Ids | Sort-Object -Unique).Count | Should -Be $script:Ids.Count

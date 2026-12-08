@@ -1820,21 +1820,23 @@ function Update-PannelloStatus {
                 NomeUtenteAttuale = if ($Global:ModalitaPostVendita) { 'Utente' } else { $null }
                 NomePcAttuale     = if ($Global:ModalitaPostVendita) { 'Utente' } else { $null }
                 Hardware      = $null
-                # Stesso ordine dei passi ($Global:Passi): fase 1 lingua, app, pulizia, driver e aggiornamenti;
-                # fase 1: dati cliente, Office e attivazioni operatore;
-                # fase 2 (automatica): lingua, programmi, pulizia, driver e aggiornamenti fino alla fine.
+                # Stesso ordine dei passi ($Global:Passi): fase 1 preliminari
+                # (lingua, pulizia, ripristino); fase 2 dati cliente, Office e
+                # attivazioni (operatore); fase 3 programmi, driver e
+                # aggiornamenti (automatico). 'runtime' e 'diagnostica' non
+                # sono passi della procedura ma task del pannello.
                 Tasks         = [ordered]@{
+                    "lingua"      = [ordered]@{ Nome = "Forzatura Lingua & Regione Italiana (it-IT)"; Stato = "pending"; Dettaglio = "In attesa" }
+                    "pulizia"     = [ordered]@{ Nome = "Pulizia Bloatware OEM & Ottimizzazione SSD"; Stato = "pending"; Dettaglio = "In attesa" }
+                    "ripristino"  = [ordered]@{ Nome = "Punto di Ripristino di Sicurezza"; Stato = "pending"; Dettaglio = "In attesa" }
                     "avprova"     = [ordered]@{ Nome = "Rimozione Antivirus di Prova"; Stato = "pending"; Dettaglio = "In attesa" }
                     "everyday"    = [ordered]@{ Nome = "Unieuro Everyday Digital (Secure + Cyber)"; Stato = "pending"; Dettaglio = "In attesa" }
                     "office"      = [ordered]@{ Nome = "Office: installazione e attivazione"; Stato = "pending"; Dettaglio = "In attesa" }
                     "account"     = [ordered]@{ Nome = "Nome PC, account e rimozione password"; Stato = "pending"; Dettaglio = "In attesa" }
                     "antivirus"   = [ordered]@{ Nome = "Sicurezza & Antivirus Definitivo (Defender / Card)"; Stato = "pending"; Dettaglio = "In attesa" }
                     "cyber"       = [ordered]@{ Nome = "Servizio Unieuro Cyber Protection"; Stato = "pending"; Dettaglio = "In attesa" }
-                    "lingua"      = [ordered]@{ Nome = "Forzatura Lingua & Regione Italiana (it-IT)"; Stato = "pending"; Dettaglio = "In attesa" }
-                    "ripristino"  = [ordered]@{ Nome = "Punto di Ripristino di Sicurezza"; Stato = "pending"; Dettaglio = "In attesa" }
                     "runtime"     = [ordered]@{ Nome = "Runtime Microsoft Visual C++ (x86 & x64)"; Stato = "pending"; Dettaglio = "In attesa" }
                     "app"         = [ordered]@{ Nome = "Installazione Applicazioni Unieuro"; Stato = "pending"; Dettaglio = "In attesa" }
-                    "pulizia"     = [ordered]@{ Nome = "Pulizia Bloatware OEM & Ottimizzazione SSD"; Stato = "pending"; Dettaglio = "In attesa" }
                     "driver"      = [ordered]@{ Nome = "Driver Hardware (Windows Update)"; Stato = "pending"; Dettaglio = "In attesa" }
                     "aggiorna"    = [ordered]@{ Nome = "Aggiornamenti App e Windows"; Stato = "pending"; Dettaglio = "In attesa" }
                     "diagnostica" = [ordered]@{ Nome = "Controllo finale, scheda consegna e riavvio"; Stato = "pending"; Dettaglio = "In attesa" }
@@ -3630,7 +3632,7 @@ function Open-PannelloOperatore {
             </div>
 
             <div class="card">
-                <div class="card-subtitle">Mentre il PC installa programmi e lingua, inserisci qui i dati del cliente <strong>una volta sola</strong>: email e password si creano da sole (puoi modificarle). Puoi correggerli e confermare di nuovo finch&eacute; il passo che li usa non &egrave; partito.</div>
+                <div class="card-subtitle">Mentre il PC fa i preliminari (lingua e pulizia), inserisci qui i dati del cliente <strong>una volta sola</strong>: email e password si creano da sole (puoi modificarle). Puoi correggerli e confermare di nuovo finch&eacute; il passo che li usa non &egrave; partito.</div>
 
                 <div class="cred-step-box">
                     <div class="cred-step-title"><span class="step-badge">1</span> Cliente</div>
@@ -3734,21 +3736,22 @@ function Open-PannelloOperatore {
         <!-- SCHEDA 2: AVANZAMENTO -->
         <div id="view-tab-live" class="section-view" role="tabpanel" aria-labelledby="btn-tab-live">
             <div class="card">
-                <div class="card-subtitle">Nella Fase 1 inserisci i dati del cliente e completi Office, antivirus e servizi; poi la Fase 2 va dritta da sola dalla lingua fino agli aggiornamenti. I passi gi&agrave; fatti vengono saltati.</div>
+                <div class="card-subtitle">Prima i preliminari (lingua, pulizia e punto di ripristino) in automatico; nella Fase 2 inserisci i dati del cliente e completi Office, antivirus e servizi; poi la Fase 3 va dritta da sola dai programmi fino agli aggiornamenti. I passi gi&agrave; fatti vengono saltati.</div>
                 <ul class="bg-tasks" id="tasksContainer">
-                    <li class="task-gruppo">Fase 1 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</li>
-                    <li id="task-avprova" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">1. Rimozione antivirus di prova</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('avprova')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-everyday" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">2. Unieuro Everyday Digital (Secure + Cyber)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('everyday')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-office" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">3. Office: installazione e attivazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('office')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-account" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">4. Nome PC, account e rimozione password</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('account')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-antivirus" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">5. Protezione antivirus</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('antivirus')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-cyber" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">6. Unieuro Cyber Protection</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('cyber')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li class="task-gruppo">Fase 2 &middot; Lingua, programmi, pulizia e aggiornamenti (automatico)</li>
-                    <li id="task-lingua" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">7. Lingua italiana e tastiera</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('lingua')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-ripristino" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">8. Punto di ripristino</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('ripristino')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-runtime" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">9. Componenti Microsoft (Visual C++)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('runtime')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-app" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">10. Programmi</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('app')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-pulizia" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">11. Pulizia programmi inutili e velocizzazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('pulizia')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li class="task-gruppo">Fase 1 &middot; Lingua, pulizia e punto di ripristino (preliminari automatici)</li>
+                    <li id="task-lingua" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">1. Lingua italiana e tastiera</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('lingua')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-pulizia" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">2. Pulizia programmi inutili e velocizzazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('pulizia')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-ripristino" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">3. Punto di ripristino</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('ripristino')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li class="task-gruppo">Fase 2 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</li>
+                    <li id="task-avprova" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">4. Rimozione antivirus di prova</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('avprova')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-everyday" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">5. Unieuro Everyday Digital (Secure + Cyber)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('everyday')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-office" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">6. Office: installazione e attivazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('office')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-account" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">7. Nome PC, account e rimozione password</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('account')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-antivirus" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">8. Protezione antivirus</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('antivirus')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-cyber" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">9. Unieuro Cyber Protection</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('cyber')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li class="task-gruppo">Fase 3 &middot; Programmi, driver e aggiornamenti (automatico)</li>
+                    <li id="task-runtime" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">10. Componenti Microsoft (Visual C++)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('runtime')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-app" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">11. Programmi</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('app')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
                     <li id="task-driver" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">12. Driver hardware</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('driver')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
                     <li id="task-aggiorna" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">13. Aggiornamenti app e Windows</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('aggiorna')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
                     <li id="task-diagnostica" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">14. Controllo finale, scheda consegna e riavvio</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('diagnostica')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
@@ -3790,28 +3793,70 @@ function Open-PannelloOperatore {
             <div id="view-tab-passaggi" class="sotto-sezione">
                 <div class="strumenti-titolo">&#128295; Passaggi singoli</div>
             <div class="card">
-                <div class="card-subtitle">Esegui o ripeti singolarmente qualsiasi passaggio nello stesso ordine della procedura (1..13). Utile se un passo &egrave; andato male o se devi correggere subito il <strong>nome utente / nome PC</strong> (es. rimasto <code>clt clt</code>).</div>
+                <div class="card-subtitle">Esegui o ripeti singolarmente qualsiasi passaggio nello stesso ordine della procedura (1..14). Utile se un passo &egrave; andato male o se devi correggere subito il <strong>nome utente / nome PC</strong> (es. rimasto <code>clt clt</code>).</div>
 
                 <div class="step-tool-list">
-                    <div class="task-gruppo">Fase 1 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</div>
+                    <div class="task-gruppo">Fase 1 &middot; Lingua, pulizia e punto di ripristino (preliminari automatici)</div>
 
-                    <!-- 1. Rimozione antivirus di prova -->
+                    <!-- 1. Lingua italiana e tastiera -->
+                    <div class="step-tool-card" id="stepcard-lingua">
+                        <div class="step-tool-head">
+                            <div class="step-tool-title"><span class="step-badge">1</span> Lingua italiana e tastiera</div>
+                            <span id="step-badge-lingua" class="task-badge badge-pending">Pronto</span>
+                        </div>
+                        <div class="step-tool-desc">Imposta lingua di sistema, tastiera IT (0410:00000410), area geografica Italia e fuso orario Roma.</div>
+                        <div class="step-tool-actions">
+                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('lingua')">&#9654; Applica lingua e tastiera IT</button>
+                        </div>
+                        <div id="esitoStep-lingua" class="step-esito"></div>
+                    </div>
+
+                    <!-- 2. Pulizia programmi inutili e velocizzazione -->
+                    <div class="step-tool-card" id="stepcard-pulizia">
+                        <div class="step-tool-head">
+                            <div class="step-tool-title"><span class="step-badge">2</span> Pulizia programmi inutili e velocizzazione</div>
+                            <span id="step-badge-pulizia" class="task-badge badge-pending">Pronto</span>
+                        </div>
+                        <div class="step-tool-desc">Rimuove bloatware, OneDrive, collegamenti sponsorizzati, disattiva widget/telemetria e imposta il piano energetico Bilanciato.</div>
+                        <div class="step-tool-actions">
+                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('pulizia')">&#9654; Esegui pulizia e ottimizzazione</button>
+                        </div>
+                        <div id="esitoStep-pulizia" class="step-esito"></div>
+                    </div>
+
+                    <!-- 3. Punto di ripristino -->
+                    <div class="step-tool-card" id="stepcard-ripristino">
+                        <div class="step-tool-head">
+                            <div class="step-tool-title"><span class="step-badge">3</span> Punto di ripristino</div>
+                            <span id="step-badge-ripristino" class="task-badge badge-pending">Pronto</span>
+                        </div>
+                        <div class="step-tool-desc">Abilita Ripristino configurazione di sistema su C: e crea un punto di sicurezza.</div>
+                        <div class="step-tool-actions">
+                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('ripristino')">&#9654; Crea punto di ripristino</button>
+                            <button type="button" class="btn-tool" onclick="eseguiPasso('sysdm')">&#9881; Propriet&agrave; Sistema</button>
+                        </div>
+                        <div id="esitoStep-ripristino" class="step-esito"></div>
+                    </div>
+
+                    <div class="task-gruppo">Fase 2 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</div>
+
+                    <!-- 4. Rimozione antivirus di prova -->
                     <div class="step-tool-card highlight" id="stepcard-avprova">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">1</span> Rimozione antivirus di prova</div>
+                            <div class="step-tool-title"><span class="step-badge">4</span> Rimozione antivirus di prova</div>
                             <span id="step-badge-avprova" class="task-badge badge-pending">Pronto</span>
                         </div>
-                        <div class="step-tool-desc">Cerca e disinstalla subito McAfee, Norton o Avast di prova preinstallati sul PC prima di avviare tutte le altre funzionalit&agrave;.</div>
+                        <div class="step-tool-desc">Cerca e disinstalla subito McAfee, Norton o Avast di prova preinstallati sul PC prima di installare Office, programmi e servizi.</div>
                         <div class="step-tool-actions">
                             <button type="button" class="btn-tool primary" onclick="eseguiPasso('avprova')">&#9654; Rimuovi antivirus di prova</button>
                         </div>
                         <div id="esitoStep-avprova" class="step-esito"></div>
                     </div>
 
-                    <!-- 2. Unieuro Everyday Digital (Priorita') -->
+                    <!-- 5. Unieuro Everyday Digital (Secure + Cyber) -->
                     <div class="step-tool-card highlight" id="stepcard-everyday">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">2</span> Unieuro Everyday Digital (Secure + Cyber)</div>
+                            <div class="step-tool-title"><span class="step-badge">5</span> Unieuro Everyday Digital (Secure + Cyber)</div>
                             <span id="step-badge-everyday" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Scarica e avvia in automatico <strong>Unieuro Secure</strong> (<code>UnieuroSecure.exe</code> ufficiale F-Secure/Unieuro) e apre <strong>Unieuro Cyber Protection</strong> con i dati cliente pronti negli appunti.</div>
@@ -3821,10 +3866,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-everyday" class="step-esito"></div>
                     </div>
 
-                    <!-- 2. Office: installazione e attivazione -->
+                    <!-- 6. Office: installazione e attivazione -->
                     <div class="step-tool-card" id="stepcard-office">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">1</span> Office: installazione e attivazione</div>
+                            <div class="step-tool-title"><span class="step-badge">6</span> Office: installazione e attivazione</div>
                             <span id="step-badge-office" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Installa la suite Office scelta (con collegamenti Word, Excel, PowerPoint sul Desktop) o avvia il riscatto della card.</div>
@@ -3841,10 +3886,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-office" class="step-esito"></div>
                     </div>
 
-                    <!-- 2. Nome PC e account cliente -->
+                    <!-- 7. Nome PC e account cliente -->
                     <div class="step-tool-card highlight" id="stepcard-account">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">2</span> Nome PC e account cliente</div>
+                            <div class="step-tool-title"><span class="step-badge">7</span> Nome PC e account cliente</div>
                             <span id="step-badge-account" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Cambia immediatamente il <strong>nome visualizzato dell'utente Windows</strong> (es. se era rimasto <code>clt clt</code> o <code>OEM</code>) e il <strong>nome del PC</strong>, senza passare dalle Impostazioni di Windows.</div>
@@ -3866,10 +3911,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-account" class="step-esito"></div>
                     </div>
 
-                    <!-- 3. Protezione antivirus -->
+                    <!-- 8. Protezione antivirus -->
                     <div class="step-tool-card" id="stepcard-antivirus">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">3</span> Protezione antivirus</div>
+                            <div class="step-tool-title"><span class="step-badge">8</span> Protezione antivirus</div>
                             <span id="step-badge-antivirus" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Apre la pagina di riscatto card McAfee o Norton e copia l'email del cliente negli appunti.</div>
@@ -3880,10 +3925,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-antivirus" class="step-esito"></div>
                     </div>
 
-                    <!-- 4. Unieuro Cyber Protection -->
+                    <!-- 9. Unieuro Cyber Protection -->
                     <div class="step-tool-card" id="stepcard-cyber">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">4</span> Unieuro Cyber Protection</div>
+                            <div class="step-tool-title"><span class="step-badge">9</span> Unieuro Cyber Protection</div>
                             <span id="step-badge-cyber" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Apre il portale Covercare e copia negli appunti i dati cliente + seriale del PC per la registrazione rapida.</div>
@@ -3893,39 +3938,12 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-cyber" class="step-esito"></div>
                     </div>
 
-                    <div class="task-gruppo">Fase 2 &middot; Lingua, programmi, pulizia e aggiornamenti (automatico)</div>
+                    <div class="task-gruppo">Fase 3 &middot; Programmi, driver e aggiornamenti (automatico)</div>
 
-                    <!-- 5. Lingua italiana e tastiera -->
-                    <div class="step-tool-card" id="stepcard-lingua">
-                        <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">5</span> Lingua italiana e tastiera</div>
-                            <span id="step-badge-lingua" class="task-badge badge-pending">Pronto</span>
-                        </div>
-                        <div class="step-tool-desc">Imposta lingua di sistema, tastiera IT (0410:00000410), area geografica Italia e fuso orario Roma.</div>
-                        <div class="step-tool-actions">
-                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('lingua')">&#9654; Applica lingua e tastiera IT</button>
-                        </div>
-                        <div id="esitoStep-lingua" class="step-esito"></div>
-                    </div>
-
-                    <!-- 6. Punto di ripristino -->
-                    <div class="step-tool-card" id="stepcard-ripristino">
-                        <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">6</span> Punto di ripristino</div>
-                            <span id="step-badge-ripristino" class="task-badge badge-pending">Pronto</span>
-                        </div>
-                        <div class="step-tool-desc">Abilita Ripristino configurazione di sistema su C: e crea un punto di sicurezza.</div>
-                        <div class="step-tool-actions">
-                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('ripristino')">&#9654; Crea punto di ripristino</button>
-                            <button type="button" class="btn-tool" onclick="eseguiPasso('sysdm')">&#9881; Propriet&agrave; Sistema</button>
-                        </div>
-                        <div id="esitoStep-ripristino" class="step-esito"></div>
-                    </div>
-
-                    <!-- 8. Componenti Microsoft (Visual C++) -->
+                    <!-- 10. Componenti Microsoft (Visual C++) -->
                     <div class="step-tool-card" id="stepcard-runtime">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">8</span> Componenti Microsoft (Visual C++)</div>
+                            <div class="step-tool-title"><span class="step-badge">10</span> Componenti Microsoft (Visual C++)</div>
                             <span id="step-badge-runtime" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Verifica e installa i runtime Microsoft Visual C++ 2015-2022 (64 bit e 32 bit).</div>
@@ -3935,10 +3953,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-runtime" class="step-esito"></div>
                     </div>
 
-                    <!-- 9. Programmi -->
+                    <!-- 11. Programmi e icone Desktop -->
                     <div class="step-tool-card" id="stepcard-app">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">9</span> Programmi e icone Desktop</div>
+                            <div class="step-tool-title"><span class="step-badge">11</span> Programmi e icone Desktop</div>
                             <span id="step-badge-app" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Reinstalla l'intero profilo di applicazioni o un singolo programma andato in errore, e ripara le icone bianche sul Desktop.</div>
@@ -3971,23 +3989,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-app" class="step-esito"></div>
                     </div>
 
-                    <!-- 10. Pulizia programmi inutili e velocizzazione -->
-                    <div class="step-tool-card" id="stepcard-pulizia">
-                        <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">10</span> Pulizia programmi inutili e velocizzazione</div>
-                            <span id="step-badge-pulizia" class="task-badge badge-pending">Pronto</span>
-                        </div>
-                        <div class="step-tool-desc">Rimuove bloatware, OneDrive, collegamenti sponsorizzati, disattiva widget/telemetria e imposta il piano energetico Bilanciato.</div>
-                        <div class="step-tool-actions">
-                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('pulizia')">&#9654; Esegui pulizia e ottimizzazione</button>
-                        </div>
-                        <div id="esitoStep-pulizia" class="step-esito"></div>
-                    </div>
-
-                    <!-- 11. Driver hardware -->
+                    <!-- 12. Driver hardware -->
                     <div class="step-tool-card" id="stepcard-driver">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">11</span> Driver hardware</div>
+                            <div class="step-tool-title"><span class="step-badge">12</span> Driver hardware</div>
                             <span id="step-badge-driver" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Cerca e installa i driver mancanti (dalla chiavetta o tramite Windows Update) oppure apre Gestione Dispositivi.</div>
@@ -3998,10 +4003,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-driver" class="step-esito"></div>
                     </div>
 
-                    <!-- 12. Aggiornamenti app e Windows -->
+                    <!-- 13. Aggiornamenti app e Windows -->
                     <div class="step-tool-card" id="stepcard-aggiorna">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">12</span> Aggiornamenti app e Windows</div>
+                            <div class="step-tool-title"><span class="step-badge">13</span> Aggiornamenti app e Windows</div>
                             <span id="step-badge-aggiorna" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Aggiorna tutte le app via Winget, le firme di Windows Defender e installa le patch rapide di Windows Update.</div>
@@ -4012,10 +4017,10 @@ function Open-PannelloOperatore {
                         <div id="esitoStep-aggiorna" class="step-esito"></div>
                     </div>
 
-                    <!-- 13. Controllo finale e scheda di consegna -->
+                    <!-- 14. Controllo finale e scheda di consegna -->
                     <div class="step-tool-card" id="stepcard-diagnostica">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">13</span> Controllo finale e scheda di consegna</div>
+                            <div class="step-tool-title"><span class="step-badge">14</span> Controllo finale e scheda di consegna</div>
                             <span id="step-badge-diagnostica" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Rigenera sul Desktop il file <strong>Scheda-Consegna-Cliente.pdf</strong> coi dati aggiornati (senza email se <code>clt clt</code>) o ripete il controllo salute PC.</div>
@@ -4105,7 +4110,7 @@ function Open-PannelloOperatore {
         var isScriptConnected = false;
         var lastStatusPing = 0;
         var schedaScelta = false;
-        var TASK_KEYS = ['avprova', 'everyday', 'office', 'account', 'antivirus', 'cyber', 'lingua', 'ripristino', 'runtime', 'app', 'pulizia', 'driver', 'aggiorna', 'diagnostica'];
+        var TASK_KEYS = ['lingua', 'pulizia', 'ripristino', 'avprova', 'everyday', 'office', 'account', 'antivirus', 'cyber', 'runtime', 'app', 'driver', 'aggiorna', 'diagnostica'];
 
         function el(id) { return document.getElementById(id); }
         function val(id) { var e = el(id); return e ? e.value.trim() : ''; }
@@ -6725,7 +6730,7 @@ function Save-Fase {
         $sco = if ($Global:SceltaOffice) { $Global:SceltaOffice } elseif ($prev -and $prev.PSObject.Properties.Name -contains 'SceltaOffice') { $prev.SceltaOffice } else { "" }
         $dcl = if ($Global:DatiCliente) { $Global:DatiCliente } elseif ($prev -and $prev.PSObject.Properties.Name -contains 'DatiCliente') { $prev.DatiCliente } else { $null }
         [pscustomobject]@{
-            Schema = 3
+            Schema = 4
             Fase = $Fase; FaseNome = $Nome
             SceltaOffice = $sco
             DatiCliente = $dcl
@@ -6751,7 +6756,7 @@ function Save-AppProgresso {
         $dir = Split-Path $Global:StatoFile
         if (-not (Test-Path $dir)) { New-Item -Path $dir -ItemType Directory -Force | Out-Null }
         [pscustomobject]@{
-            Schema = 3
+            Schema = 4
             Fase = [Math]::Max(0, [array]::IndexOf(@($Global:Passi | ForEach-Object { $_.Id }), 'app')); FaseNome = "Applicazioni (installazione in corso)"
             SceltaOffice = $Global:SceltaOffice
             DatiCliente = $Global:DatiCliente
@@ -6912,19 +6917,19 @@ if (-not $Diagnostica) {
         if ($Global:ModalitaPostVendita) {
             Write-Host "  $U_GREEN$SYM_OK$U_RESET $U_WHITE POST VENDITA RAPIDO DA OEM: SOLO OPERAZIONI ESSENZIALI (NO RESET)$U_RESET"
         } else {
-            Write-Host "  $U_GREEN$SYM_OK$U_RESET $U_WHITE CONFIGURAZIONE AVVIATA: FASE 1 (DATI CLIENTE, OFFICE E ATTIVAZIONI)$U_RESET"
+            Write-Host "  $U_GREEN$SYM_OK$U_RESET $U_WHITE CONFIGURAZIONE AVVIATA: FASE 1 (LINGUA, PULIZIA, RIPRISTINO)$U_RESET"
         }
         Write-Host "  $U_ORANGE$SYM_INFO$U_RESET $U_PEACH Inserisci i dati del cliente nel pannello operatore (una volta sola).$U_RESET"
-        Write-Host "  $U_BLUE$SYM_INFO$U_RESET $U_WHITE Poi la Fase 2 prosegue dritta in automatico fino alla fine.$U_RESET"
+        Write-Host "  $U_BLUE$SYM_INFO$U_RESET $U_WHITE Poi la Fase 2 (dati cliente, Office) e la Fase 3 proseguono fino alla fine.$U_RESET"
         Write-Host ""
     } else {
         Write-Host "  $([char]0x2554)$boxLine$([char]0x2557)" -ForegroundColor DarkYellow
         Write-Host "  $([char]0x2551)$(" " * $padSx)$titoloB$(" " * $padDx)$([char]0x2551)" -ForegroundColor White
         Write-Host "  $([char]0x255A)$boxLine$([char]0x255D)" -ForegroundColor DarkYellow
         Write-Host ""
-        Write-Host "  CONFIGURAZIONE AVVIATA: FASE 1 (DATI CLIENTE, OFFICE E ATTIVAZIONI)" -ForegroundColor Green
+        Write-Host "  CONFIGURAZIONE AVVIATA: FASE 1 (LINGUA, PULIZIA, RIPRISTINO)" -ForegroundColor Green
         Write-Host "  Inserisci i dati del cliente nel pannello operatore (una volta sola)." -ForegroundColor White
-        Write-Host "  Poi la Fase 2 prosegue dritta in automatico fino alla fine." -ForegroundColor Cyan
+        Write-Host "  Poi la Fase 2 (dati cliente, Office) e la Fase 3 proseguono fino alla fine." -ForegroundColor Cyan
         Write-Host ""
     }
 }
@@ -8510,7 +8515,7 @@ if ($RunReale) {
                         # Checkpoint di una versione con un ordine dei passi diverso:
                         # tengo i dati del cliente ma riparto dal primo passo (i
                         # passi gia' fatti vengono riconosciuti e saltati da soli).
-                        if (-not ($st.PSObject.Properties.Name -contains 'Schema') -or [int]$st.Schema -ne 3) {
+                        if (-not ($st.PSObject.Properties.Name -contains 'Schema') -or [int]$st.Schema -ne 4) {
                             $Global:FaseRipresa = 0
                             $Global:AppProfiloRipresa = ""; $Global:AppListaRipresa = @(); $Global:AppFatteRipresa = @()
                             Write-Info "Sessione salvata da una versione precedente: riparto dal primo passo (quelli gia' fatti si saltano da soli)."
@@ -9112,13 +9117,16 @@ function Test-PassoGiaFatto {
 }
 
 # =============================================================================
-# LAVORI IN BACKGROUND durante i passi manuali (runspace nello stesso processo,
-# quindi con gli stessi privilegi da amministratore). Oggi: Invoke-PuliziaSistema
-# (bloatware, avvio automatico, comodita' Windows), che non fa domande e non
-# usa il browser. Gli aggiornamenti restano l'ULTIMO passo, mai in background.
-# Il runspace riceve le funzioni e le variabili dello script; pannello e barra
-# animata li gestisce solo lo script principale (qui sono funzioni vuote), e le
-# voci del riepilogo tornano allo script quando il lavoro finisce.
+# LAVORI IN BACKGROUND (runspace nello stesso processo, quindi con gli stessi
+# privilegi da amministratore). Pensati per Invoke-PuliziaSistema (bloatware,
+# avvio automatico, comodita' Windows), che non fa domande e non usa il
+# browser. Da quando la pulizia e' un preliminare (Fase 1) gira in primo
+# piano al passo "pulizia": il meccanismo in background resta come
+# alternativa (e coperto dai test). Gli aggiornamenti restano l'ULTIMO passo,
+# mai in background. Il runspace riceve le funzioni e le variabili dello
+# script; pannello e barra animata li gestisce solo lo script principale
+# (qui sono funzioni vuote), e le voci del riepilogo tornano allo script
+# quando il lavoro finisce.
 # Se il runspace non parte, la pulizia si fa in primo piano al passo "pulizia".
 # =============================================================================
 function Start-LavoriInBackground {
@@ -9787,35 +9795,45 @@ trap {
 
 # =============================================================================
 # ORDINE DEI PASSI (unica fonte: console, checkpoint di ripresa e pannello)
-#   1) APP E LINGUA (automatici): ripristino, antivirus di prova, lingua,
-#      applicazioni, Office (installazione). Intanto l'operatore inserisce i
-#      dati del cliente nel pannello; Office e' l'ultimo passo della fase 1
-#      perche' e' il primo che ne ha bisogno (quale card?).
-#   2) PASSI MANUALI dell'operatore: nome, account, attivazione Office,
-#      antivirus, Cyber Protection. Intanto la pulizia gira in BACKGROUND.
-#   3) RESTO (automatici): pulizia (attesa/fine), driver e, per ULTIMI, gli
-#      aggiornamenti (app, Store, Windows).
+# Tre fasi, sempre in quest'ordine:
+#   1) PRELIMINARI (automatici, senza dati cliente): lingua, pulizia
+#      (bloatware OEM via Invoke-PuliziaSistema), punto di ripristino.
+#      La lingua va per prima: le pagine di attivazione (microsoft365.com/
+#      setup) e l'interfaccia che vede l'operatore sono gia' in italiano.
+#      La pulizia va prima delle installazioni: toglie il bloatware OEM
+#      prima che Office e gli altri programmi si installino. Il punto di
+#      ripristino viene creato sul sistema gia' pulito, prima delle
+#      installazioni. Intanto l'operatore inserisce i dati del cliente
+#      nel pannello.
+#   2) PASSI DELL'OPERATORE (con i dati del cliente): rimozione antivirus
+#      di prova, Everyday Digital, Office (installazione), nome, account,
+#      attivazione Office, antivirus, Cyber Protection. La rimozione AV
+#      resta QUI e non tra i preliminari: deve conoscere la card indicata
+#      nel pannello (Test-AvDaTenere), altrimenti rimuoverebbe anche
+#      l'antivirus acquistato dal cliente.
+#   3) RESTO (automatici): applicazioni + browser, driver e, per ULTIMI,
+#      gli aggiornamenti (app, Store, Windows).
 # Ogni passo prima controlla se il suo lavoro c'e' gia' (Test-PassoGiaFatto)
 # e in quel caso lo salta ("gia' fatto" in console, pannello e riepilogo).
-# Checkpoint: Fase = numero di passi completati (Schema 3 = quest'ordine).
+# Checkpoint: Fase = numero di passi completati (Schema 4 = quest'ordine).
 # =============================================================================
 $Global:Passi = @(
-    @{ Id = 'avprova';      Nome = 'Rimozione antivirus di prova';          Gruppo = 1; Task = 'avprova' }
-    @{ Id = 'everyday';     Nome = 'Unieuro Everyday Digital (Priorita'')'; Gruppo = 1; Task = 'everyday' }
-    @{ Id = 'office';       Nome = 'Office (installazione)';                Gruppo = 1; Task = 'office' }
-    @{ Id = 'nome';         Nome = 'Nome cliente e PC';             Gruppo = 1; Task = 'account' }
-    @{ Id = 'account';      Nome = 'Account/email cliente';         Gruppo = 1; Task = 'account' }
-    @{ Id = 'officeattiva'; Nome = 'Office (attivazione)';          Gruppo = 1; Task = 'office' }
-    @{ Id = 'antivirus';    Nome = 'Antivirus';                     Gruppo = 1; Task = 'antivirus' }
-    @{ Id = 'cyber';        Nome = 'Unieuro Cyber Protection';      Gruppo = 1; Task = 'cyber' }
-    @{ Id = 'lingua';       Nome = 'Lingua e regione';              Gruppo = 2; Task = 'lingua' }
-    @{ Id = 'ripristino';   Nome = 'Punto di ripristino';           Gruppo = 2; Task = 'ripristino' }
-    @{ Id = 'app';          Nome = 'Applicazioni + browser';        Gruppo = 2; Task = 'app' }
-    @{ Id = 'pulizia';      Nome = 'Pulizia e ottimizzazione';      Gruppo = 2; Task = 'pulizia' }
-    @{ Id = 'driver';       Nome = 'Driver';                        Gruppo = 2; Task = 'driver' }
-    @{ Id = 'aggiorna';     Nome = 'Aggiornamenti (app + Windows)'; Gruppo = 2; Task = 'aggiorna' }
+    @{ Id = 'lingua';       Nome = 'Lingua e regione';               Gruppo = 1; Task = 'lingua' }
+    @{ Id = 'pulizia';      Nome = 'Pulizia e ottimizzazione';       Gruppo = 1; Task = 'pulizia' }
+    @{ Id = 'ripristino';   Nome = 'Punto di ripristino';            Gruppo = 1; Task = 'ripristino' }
+    @{ Id = 'avprova';      Nome = 'Rimozione antivirus di prova';   Gruppo = 2; Task = 'avprova' }
+    @{ Id = 'everyday';     Nome = 'Unieuro Everyday Digital (Priorita'')'; Gruppo = 2; Task = 'everyday' }
+    @{ Id = 'office';       Nome = 'Office (installazione)';         Gruppo = 2; Task = 'office' }
+    @{ Id = 'nome';         Nome = 'Nome cliente e PC';              Gruppo = 2; Task = 'account' }
+    @{ Id = 'account';      Nome = 'Account/email cliente';          Gruppo = 2; Task = 'account' }
+    @{ Id = 'officeattiva'; Nome = 'Office (attivazione)';           Gruppo = 2; Task = 'office' }
+    @{ Id = 'antivirus';    Nome = 'Antivirus';                      Gruppo = 2; Task = 'antivirus' }
+    @{ Id = 'cyber';        Nome = 'Unieuro Cyber Protection';       Gruppo = 2; Task = 'cyber' }
+    @{ Id = 'app';          Nome = 'Applicazioni + browser';         Gruppo = 3; Task = 'app' }
+    @{ Id = 'driver';       Nome = 'Driver';                         Gruppo = 3; Task = 'driver' }
+    @{ Id = 'aggiorna';     Nome = 'Aggiornamenti (app + Windows)';  Gruppo = 3; Task = 'aggiorna' }
 )
-$gruppiNomi = @{ 1 = 'FASE 1 di 2 - Dati cliente, Office e attivazioni (operatore)'; 2 = 'FASE 2 di 2 - Lingua, programmi, pulizia, driver e aggiornamenti (automatico)' }
+$gruppiNomi = @{ 1 = 'FASE 1 di 3 - Lingua, pulizia e punto di ripristino (preliminari automatici)'; 2 = 'FASE 2 di 3 - Dati cliente, Office e attivazioni (operatore)'; 3 = 'FASE 3 di 3 - Programmi, driver e aggiornamenti (automatico)' }
 $totPassi = $Global:Passi.Count
 
 # Ripresa: si riparte dal primo passo non completato; nel pannello i passi gia'
@@ -10034,9 +10052,9 @@ if ($voce.Gruppo -ne $gruppoMostrato) {
 # Dati del cliente e singoli passaggi dal pannello: non bloccano.
 [void](Get-CredenzialiSalvatePannello)
 Invoke-PassiSingoliCoda
-# Passi iniziali (operatore): si aspettano i dati del cliente, poi la fase 2 va dritta in automatico.
-if ($voce.Gruppo -eq 1) {
-    [void](Wait-DatiCliente -Motivo "I passi iniziali (Office, nome, account, attivazioni) usano i dati del cliente.")
+# Passi della Fase 2 (operatore): si aspettano i dati del cliente; le fasi 1 e 3 vanno dritte in automatico.
+if ($voce.Gruppo -eq 2) {
+    [void](Wait-DatiCliente -Motivo "I passi della Fase 2 (Office, nome, account, attivazioni) usano i dati del cliente.")
 }
 
 Write-Host ""
@@ -10177,8 +10195,10 @@ trap {
 }
 # =============================================================================
 # RIMOZIONE ANTIVIRUS DI PROVA (prima delle installazioni: evita conflitti e
-# blocchi). Il resto della pulizia (bloatware, avvio, comodita') e' in
-# Invoke-PuliziaSistema e gira in background durante i passi manuali.
+# blocchi). Gira in Fase 2, DOPO i dati del cliente: Test-AvDaTenere deve
+# conoscere la card indicata nel pannello, altrimenti rimuoverebbe anche
+# l'antivirus acquistato. La pulizia bloatware (Invoke-PuliziaSistema) e'
+# invece un preliminare e gira per prima, in Fase 1.
 # Gli antivirus della card acquistata dal cliente NON vengono toccati.
 # =============================================================================
 
@@ -10920,9 +10940,10 @@ trap {
     continue
 }
 # =============================================================================
-# PULIZIA E OTTIMIZZAZIONE: normalmente e' gia' partita in background durante i
-# passi manuali; qui si aspetta che finisca. Se non era partita (es. ripresa
-# dopo un riavvio o runspace non disponibile) si fa adesso in primo piano.
+# PULIZIA E OTTIMIZZAZIONE (preliminare, Fase 1): toglie il bloatware OEM
+# prima delle installazioni. Se un lavoro in background e' attivo (avviato
+# dal pannello o da una ripresa) qui si aspetta che finisca; altrimenti si
+# fa adesso in primo piano.
 # =============================================================================
 Write-Titolo "Pulizia e ottimizzazione"
 if ($Global:LavoriBg) {
@@ -11294,7 +11315,7 @@ if ($RunReale) {
         $av = @($Report | Where-Object { ($_.Voce -like '*antivirus*' -or $_.Voce -like '*protezione*') -and $_.Esito -eq 'OK' })
         $altre = @($Report | Where-Object { $_.Voce -notlike '*installazione*' -and $_.Voce -notlike '*antivirus*' -and $_.Voce -notlike '*protezione*' })
 
-        # Rilegge eventuali dati cliente confermati nel pannello durante la Fase 2
+        # Rilegge eventuali dati cliente confermati nel pannello durante la procedura
         try { [void](Get-CredenzialiSalvatePannello) } catch {}
 
         # --- VERIFICA FINALE: le cose importanti sono andate DAVVERO? (ricontrollo

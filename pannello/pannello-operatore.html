@@ -962,7 +962,7 @@
             </div>
 
             <div class="card">
-                <div class="card-subtitle">Mentre il PC installa programmi e lingua, inserisci qui i dati del cliente <strong>una volta sola</strong>: email e password si creano da sole (puoi modificarle). Puoi correggerli e confermare di nuovo finch&eacute; il passo che li usa non &egrave; partito.</div>
+                <div class="card-subtitle">Mentre il PC fa i preliminari (lingua e pulizia), inserisci qui i dati del cliente <strong>una volta sola</strong>: email e password si creano da sole (puoi modificarle). Puoi correggerli e confermare di nuovo finch&eacute; il passo che li usa non &egrave; partito.</div>
 
                 <div class="cred-step-box">
                     <div class="cred-step-title"><span class="step-badge">1</span> Cliente</div>
@@ -1066,21 +1066,22 @@
         <!-- SCHEDA 2: AVANZAMENTO -->
         <div id="view-tab-live" class="section-view" role="tabpanel" aria-labelledby="btn-tab-live">
             <div class="card">
-                <div class="card-subtitle">Nella Fase 1 inserisci i dati del cliente e completi Office, antivirus e servizi; poi la Fase 2 va dritta da sola dalla lingua fino agli aggiornamenti. I passi gi&agrave; fatti vengono saltati.</div>
+                <div class="card-subtitle">Prima i preliminari (lingua, pulizia e punto di ripristino) in automatico; nella Fase 2 inserisci i dati del cliente e completi Office, antivirus e servizi; poi la Fase 3 va dritta da sola dai programmi fino agli aggiornamenti. I passi gi&agrave; fatti vengono saltati.</div>
                 <ul class="bg-tasks" id="tasksContainer">
-                    <li class="task-gruppo">Fase 1 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</li>
-                    <li id="task-avprova" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">1. Rimozione antivirus di prova</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('avprova')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-everyday" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">2. Unieuro Everyday Digital (Secure + Cyber)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('everyday')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-office" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">3. Office: installazione e attivazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('office')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-account" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">4. Nome PC, account e rimozione password</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('account')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-antivirus" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">5. Protezione antivirus</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('antivirus')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-cyber" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">6. Unieuro Cyber Protection</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('cyber')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li class="task-gruppo">Fase 2 &middot; Lingua, programmi, pulizia e aggiornamenti (automatico)</li>
-                    <li id="task-lingua" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">7. Lingua italiana e tastiera</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('lingua')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-ripristino" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">8. Punto di ripristino</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('ripristino')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-runtime" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">9. Componenti Microsoft (Visual C++)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('runtime')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-app" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">10. Programmi</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('app')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
-                    <li id="task-pulizia" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">11. Pulizia programmi inutili e velocizzazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('pulizia')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li class="task-gruppo">Fase 1 &middot; Lingua, pulizia e punto di ripristino (preliminari automatici)</li>
+                    <li id="task-lingua" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">1. Lingua italiana e tastiera</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('lingua')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-pulizia" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">2. Pulizia programmi inutili e velocizzazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('pulizia')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-ripristino" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">3. Punto di ripristino</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('ripristino')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li class="task-gruppo">Fase 2 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</li>
+                    <li id="task-avprova" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">4. Rimozione antivirus di prova</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('avprova')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-everyday" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">5. Unieuro Everyday Digital (Secure + Cyber)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('everyday')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-office" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">6. Office: installazione e attivazione</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('office')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-account" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">7. Nome PC, account e rimozione password</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('account')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-antivirus" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">8. Protezione antivirus</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('antivirus')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-cyber" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">9. Unieuro Cyber Protection</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('cyber')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li class="task-gruppo">Fase 3 &middot; Programmi, driver e aggiornamenti (automatico)</li>
+                    <li id="task-runtime" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">10. Componenti Microsoft (Visual C++)</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('runtime')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
+                    <li id="task-app" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">11. Programmi</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('app')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
                     <li id="task-driver" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">12. Driver hardware</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('driver')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
                     <li id="task-aggiorna" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">13. Aggiornamenti app e Windows</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('aggiorna')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
                     <li id="task-diagnostica" class="task-item pending"><div class="task-left"><span class="task-icon">&#9675;</span><span class="task-name">14. Controllo finale, scheda consegna e riavvio</span><span class="task-detail"></span></div><div class="task-right"><button type="button" class="btn-skip-task" onclick="saltaOperazione('diagnostica')">Salta &#10140;</button><span class="task-badge badge-pending">In attesa</span></div></li>
@@ -1122,28 +1123,70 @@
             <div id="view-tab-passaggi" class="sotto-sezione">
                 <div class="strumenti-titolo">&#128295; Passaggi singoli</div>
             <div class="card">
-                <div class="card-subtitle">Esegui o ripeti singolarmente qualsiasi passaggio nello stesso ordine della procedura (1..13). Utile se un passo &egrave; andato male o se devi correggere subito il <strong>nome utente / nome PC</strong> (es. rimasto <code>clt clt</code>).</div>
+                <div class="card-subtitle">Esegui o ripeti singolarmente qualsiasi passaggio nello stesso ordine della procedura (1..14). Utile se un passo &egrave; andato male o se devi correggere subito il <strong>nome utente / nome PC</strong> (es. rimasto <code>clt clt</code>).</div>
 
                 <div class="step-tool-list">
-                    <div class="task-gruppo">Fase 1 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</div>
+                    <div class="task-gruppo">Fase 1 &middot; Lingua, pulizia e punto di ripristino (preliminari automatici)</div>
 
-                    <!-- 1. Rimozione antivirus di prova -->
+                    <!-- 1. Lingua italiana e tastiera -->
+                    <div class="step-tool-card" id="stepcard-lingua">
+                        <div class="step-tool-head">
+                            <div class="step-tool-title"><span class="step-badge">1</span> Lingua italiana e tastiera</div>
+                            <span id="step-badge-lingua" class="task-badge badge-pending">Pronto</span>
+                        </div>
+                        <div class="step-tool-desc">Imposta lingua di sistema, tastiera IT (0410:00000410), area geografica Italia e fuso orario Roma.</div>
+                        <div class="step-tool-actions">
+                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('lingua')">&#9654; Applica lingua e tastiera IT</button>
+                        </div>
+                        <div id="esitoStep-lingua" class="step-esito"></div>
+                    </div>
+
+                    <!-- 2. Pulizia programmi inutili e velocizzazione -->
+                    <div class="step-tool-card" id="stepcard-pulizia">
+                        <div class="step-tool-head">
+                            <div class="step-tool-title"><span class="step-badge">2</span> Pulizia programmi inutili e velocizzazione</div>
+                            <span id="step-badge-pulizia" class="task-badge badge-pending">Pronto</span>
+                        </div>
+                        <div class="step-tool-desc">Rimuove bloatware, OneDrive, collegamenti sponsorizzati, disattiva widget/telemetria e imposta il piano energetico Bilanciato.</div>
+                        <div class="step-tool-actions">
+                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('pulizia')">&#9654; Esegui pulizia e ottimizzazione</button>
+                        </div>
+                        <div id="esitoStep-pulizia" class="step-esito"></div>
+                    </div>
+
+                    <!-- 3. Punto di ripristino -->
+                    <div class="step-tool-card" id="stepcard-ripristino">
+                        <div class="step-tool-head">
+                            <div class="step-tool-title"><span class="step-badge">3</span> Punto di ripristino</div>
+                            <span id="step-badge-ripristino" class="task-badge badge-pending">Pronto</span>
+                        </div>
+                        <div class="step-tool-desc">Abilita Ripristino configurazione di sistema su C: e crea un punto di sicurezza.</div>
+                        <div class="step-tool-actions">
+                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('ripristino')">&#9654; Crea punto di ripristino</button>
+                            <button type="button" class="btn-tool" onclick="eseguiPasso('sysdm')">&#9881; Propriet&agrave; Sistema</button>
+                        </div>
+                        <div id="esitoStep-ripristino" class="step-esito"></div>
+                    </div>
+
+                    <div class="task-gruppo">Fase 2 &middot; Rimozione AV di prova, Dati cliente, Everyday Digital e Office</div>
+
+                    <!-- 4. Rimozione antivirus di prova -->
                     <div class="step-tool-card highlight" id="stepcard-avprova">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">1</span> Rimozione antivirus di prova</div>
+                            <div class="step-tool-title"><span class="step-badge">4</span> Rimozione antivirus di prova</div>
                             <span id="step-badge-avprova" class="task-badge badge-pending">Pronto</span>
                         </div>
-                        <div class="step-tool-desc">Cerca e disinstalla subito McAfee, Norton o Avast di prova preinstallati sul PC prima di avviare tutte le altre funzionalit&agrave;.</div>
+                        <div class="step-tool-desc">Cerca e disinstalla subito McAfee, Norton o Avast di prova preinstallati sul PC prima di installare Office, programmi e servizi.</div>
                         <div class="step-tool-actions">
                             <button type="button" class="btn-tool primary" onclick="eseguiPasso('avprova')">&#9654; Rimuovi antivirus di prova</button>
                         </div>
                         <div id="esitoStep-avprova" class="step-esito"></div>
                     </div>
 
-                    <!-- 2. Unieuro Everyday Digital (Priorita') -->
+                    <!-- 5. Unieuro Everyday Digital (Secure + Cyber) -->
                     <div class="step-tool-card highlight" id="stepcard-everyday">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">2</span> Unieuro Everyday Digital (Secure + Cyber)</div>
+                            <div class="step-tool-title"><span class="step-badge">5</span> Unieuro Everyday Digital (Secure + Cyber)</div>
                             <span id="step-badge-everyday" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Scarica e avvia in automatico <strong>Unieuro Secure</strong> (<code>UnieuroSecure.exe</code> ufficiale F-Secure/Unieuro) e apre <strong>Unieuro Cyber Protection</strong> con i dati cliente pronti negli appunti.</div>
@@ -1153,10 +1196,10 @@
                         <div id="esitoStep-everyday" class="step-esito"></div>
                     </div>
 
-                    <!-- 2. Office: installazione e attivazione -->
+                    <!-- 6. Office: installazione e attivazione -->
                     <div class="step-tool-card" id="stepcard-office">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">1</span> Office: installazione e attivazione</div>
+                            <div class="step-tool-title"><span class="step-badge">6</span> Office: installazione e attivazione</div>
                             <span id="step-badge-office" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Installa la suite Office scelta (con collegamenti Word, Excel, PowerPoint sul Desktop) o avvia il riscatto della card.</div>
@@ -1173,10 +1216,10 @@
                         <div id="esitoStep-office" class="step-esito"></div>
                     </div>
 
-                    <!-- 2. Nome PC e account cliente -->
+                    <!-- 7. Nome PC e account cliente -->
                     <div class="step-tool-card highlight" id="stepcard-account">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">2</span> Nome PC e account cliente</div>
+                            <div class="step-tool-title"><span class="step-badge">7</span> Nome PC e account cliente</div>
                             <span id="step-badge-account" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Cambia immediatamente il <strong>nome visualizzato dell'utente Windows</strong> (es. se era rimasto <code>clt clt</code> o <code>OEM</code>) e il <strong>nome del PC</strong>, senza passare dalle Impostazioni di Windows.</div>
@@ -1198,10 +1241,10 @@
                         <div id="esitoStep-account" class="step-esito"></div>
                     </div>
 
-                    <!-- 3. Protezione antivirus -->
+                    <!-- 8. Protezione antivirus -->
                     <div class="step-tool-card" id="stepcard-antivirus">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">3</span> Protezione antivirus</div>
+                            <div class="step-tool-title"><span class="step-badge">8</span> Protezione antivirus</div>
                             <span id="step-badge-antivirus" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Apre la pagina di riscatto card McAfee o Norton e copia l'email del cliente negli appunti.</div>
@@ -1212,10 +1255,10 @@
                         <div id="esitoStep-antivirus" class="step-esito"></div>
                     </div>
 
-                    <!-- 4. Unieuro Cyber Protection -->
+                    <!-- 9. Unieuro Cyber Protection -->
                     <div class="step-tool-card" id="stepcard-cyber">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">4</span> Unieuro Cyber Protection</div>
+                            <div class="step-tool-title"><span class="step-badge">9</span> Unieuro Cyber Protection</div>
                             <span id="step-badge-cyber" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Apre il portale Covercare e copia negli appunti i dati cliente + seriale del PC per la registrazione rapida.</div>
@@ -1225,39 +1268,12 @@
                         <div id="esitoStep-cyber" class="step-esito"></div>
                     </div>
 
-                    <div class="task-gruppo">Fase 2 &middot; Lingua, programmi, pulizia e aggiornamenti (automatico)</div>
+                    <div class="task-gruppo">Fase 3 &middot; Programmi, driver e aggiornamenti (automatico)</div>
 
-                    <!-- 5. Lingua italiana e tastiera -->
-                    <div class="step-tool-card" id="stepcard-lingua">
-                        <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">5</span> Lingua italiana e tastiera</div>
-                            <span id="step-badge-lingua" class="task-badge badge-pending">Pronto</span>
-                        </div>
-                        <div class="step-tool-desc">Imposta lingua di sistema, tastiera IT (0410:00000410), area geografica Italia e fuso orario Roma.</div>
-                        <div class="step-tool-actions">
-                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('lingua')">&#9654; Applica lingua e tastiera IT</button>
-                        </div>
-                        <div id="esitoStep-lingua" class="step-esito"></div>
-                    </div>
-
-                    <!-- 6. Punto di ripristino -->
-                    <div class="step-tool-card" id="stepcard-ripristino">
-                        <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">6</span> Punto di ripristino</div>
-                            <span id="step-badge-ripristino" class="task-badge badge-pending">Pronto</span>
-                        </div>
-                        <div class="step-tool-desc">Abilita Ripristino configurazione di sistema su C: e crea un punto di sicurezza.</div>
-                        <div class="step-tool-actions">
-                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('ripristino')">&#9654; Crea punto di ripristino</button>
-                            <button type="button" class="btn-tool" onclick="eseguiPasso('sysdm')">&#9881; Propriet&agrave; Sistema</button>
-                        </div>
-                        <div id="esitoStep-ripristino" class="step-esito"></div>
-                    </div>
-
-                    <!-- 8. Componenti Microsoft (Visual C++) -->
+                    <!-- 10. Componenti Microsoft (Visual C++) -->
                     <div class="step-tool-card" id="stepcard-runtime">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">8</span> Componenti Microsoft (Visual C++)</div>
+                            <div class="step-tool-title"><span class="step-badge">10</span> Componenti Microsoft (Visual C++)</div>
                             <span id="step-badge-runtime" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Verifica e installa i runtime Microsoft Visual C++ 2015-2022 (64 bit e 32 bit).</div>
@@ -1267,10 +1283,10 @@
                         <div id="esitoStep-runtime" class="step-esito"></div>
                     </div>
 
-                    <!-- 9. Programmi -->
+                    <!-- 11. Programmi e icone Desktop -->
                     <div class="step-tool-card" id="stepcard-app">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">9</span> Programmi e icone Desktop</div>
+                            <div class="step-tool-title"><span class="step-badge">11</span> Programmi e icone Desktop</div>
                             <span id="step-badge-app" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Reinstalla l'intero profilo di applicazioni o un singolo programma andato in errore, e ripara le icone bianche sul Desktop.</div>
@@ -1303,23 +1319,10 @@
                         <div id="esitoStep-app" class="step-esito"></div>
                     </div>
 
-                    <!-- 10. Pulizia programmi inutili e velocizzazione -->
-                    <div class="step-tool-card" id="stepcard-pulizia">
-                        <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">10</span> Pulizia programmi inutili e velocizzazione</div>
-                            <span id="step-badge-pulizia" class="task-badge badge-pending">Pronto</span>
-                        </div>
-                        <div class="step-tool-desc">Rimuove bloatware, OneDrive, collegamenti sponsorizzati, disattiva widget/telemetria e imposta il piano energetico Bilanciato.</div>
-                        <div class="step-tool-actions">
-                            <button type="button" class="btn-tool primary" onclick="eseguiPasso('pulizia')">&#9654; Esegui pulizia e ottimizzazione</button>
-                        </div>
-                        <div id="esitoStep-pulizia" class="step-esito"></div>
-                    </div>
-
-                    <!-- 11. Driver hardware -->
+                    <!-- 12. Driver hardware -->
                     <div class="step-tool-card" id="stepcard-driver">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">11</span> Driver hardware</div>
+                            <div class="step-tool-title"><span class="step-badge">12</span> Driver hardware</div>
                             <span id="step-badge-driver" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Cerca e installa i driver mancanti (dalla chiavetta o tramite Windows Update) oppure apre Gestione Dispositivi.</div>
@@ -1330,10 +1333,10 @@
                         <div id="esitoStep-driver" class="step-esito"></div>
                     </div>
 
-                    <!-- 12. Aggiornamenti app e Windows -->
+                    <!-- 13. Aggiornamenti app e Windows -->
                     <div class="step-tool-card" id="stepcard-aggiorna">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">12</span> Aggiornamenti app e Windows</div>
+                            <div class="step-tool-title"><span class="step-badge">13</span> Aggiornamenti app e Windows</div>
                             <span id="step-badge-aggiorna" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Aggiorna tutte le app via Winget, le firme di Windows Defender e installa le patch rapide di Windows Update.</div>
@@ -1344,10 +1347,10 @@
                         <div id="esitoStep-aggiorna" class="step-esito"></div>
                     </div>
 
-                    <!-- 13. Controllo finale e scheda di consegna -->
+                    <!-- 14. Controllo finale e scheda di consegna -->
                     <div class="step-tool-card" id="stepcard-diagnostica">
                         <div class="step-tool-head">
-                            <div class="step-tool-title"><span class="step-badge">13</span> Controllo finale e scheda di consegna</div>
+                            <div class="step-tool-title"><span class="step-badge">14</span> Controllo finale e scheda di consegna</div>
                             <span id="step-badge-diagnostica" class="task-badge badge-pending">Pronto</span>
                         </div>
                         <div class="step-tool-desc">Rigenera sul Desktop il file <strong>Scheda-Consegna-Cliente.pdf</strong> coi dati aggiornati (senza email se <code>clt clt</code>) o ripete il controllo salute PC.</div>
@@ -1437,7 +1440,7 @@
         var isScriptConnected = false;
         var lastStatusPing = 0;
         var schedaScelta = false;
-        var TASK_KEYS = ['avprova', 'everyday', 'office', 'account', 'antivirus', 'cyber', 'lingua', 'ripristino', 'runtime', 'app', 'pulizia', 'driver', 'aggiorna', 'diagnostica'];
+        var TASK_KEYS = ['lingua', 'pulizia', 'ripristino', 'avprova', 'everyday', 'office', 'account', 'antivirus', 'cyber', 'runtime', 'app', 'driver', 'aggiorna', 'diagnostica'];
 
         function el(id) { return document.getElementById(id); }
         function val(id) { var e = el(id); return e ? e.value.trim() : ''; }
