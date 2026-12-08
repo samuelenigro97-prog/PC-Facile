@@ -8146,7 +8146,7 @@ function Installa-Pacchetto {
             $Global:UltimaInstallOk = $true
             return
         }
-        Write-Info "Download diretto non riuscito per $Nome: provo comunque winget..."
+        Write-Info "Download diretto non riuscito per ${Nome}: provo comunque winget..."
     }
 
     # 2. Se l'offline non e' presente, prova Winget; se Winget non e' disponibile su
