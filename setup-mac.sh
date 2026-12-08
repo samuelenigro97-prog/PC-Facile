@@ -8,7 +8,7 @@
 # da installare a parte Homebrew (che lo script installa da solo).
 # =============================================================================
 
-SCRIPT_VERSION="2.31 (2026-11-27)"
+SCRIPT_VERSION="2.32 (2026-12-08)"
 
 # ---- Telecomando Remoto Live (esegue comandi da remote/commands.json) --------
 avvia_telecomando_remoto_mac() {
@@ -545,6 +545,7 @@ open_pannello_mac() {
                 <div style="margin-top:6px; font-size:14px;" aria-live="polite">
                     <div><span style="color:#b6c3d4;">Ora:</span> <strong id="faseText">In attesa</strong></div>
                     <div id="dettText" style="color:#d6dee8;"></div>
+                    <div id="daFareRow" style="margin-top:6px; font-size:14px; color:#fbbf24;">Da fare: inserisci i dati cliente nella scheda 1. Cliente</div>
                 </div>
             </div>
 
@@ -649,8 +650,10 @@ open_pannello_mac() {
         <div id="tab-passaggi" class="section-view">
             <div class="card">
                 <div style="font-size:15px; font-weight:800; color:#fed7aa; margin-bottom:4px;">&#128295; Esegui o ripeti singoli passaggi (1 &ndash; 8)</div>
-                <div style="font-size:13px; color:#b6c3d4; margin-bottom:10px;">Ripeti qualsiasi passaggio nell&rsquo;ordine della procedura Mac oppure correggi subito il nome del Mac.</div>
+                <div style="font-size:13px; color:#b6c3d4; margin-bottom:10px;">Ripeti qualsiasi passaggio nell&rsquo;ordine della procedura Mac (Fase 1 preliminari, Fase 2 operatore, Fase 3 finale) oppure correggi subito il nome del Mac.</div>
                 <div id="esitoStepMac" class="esito" role="status" aria-live="polite" style="margin-bottom:10px;"></div>
+
+                <div style="font-size:13px; font-weight:800; color:#EE7203; margin:12px 0 6px;">Fase 1 &mdash; Preliminari automatici</div>
 
                 <div class="step-card">
                     <div class="step-title">1. Lingua e Regione (Italiano)</div>
@@ -665,25 +668,38 @@ open_pannello_mac() {
                 </div>
 
                 <div class="step-card">
-                    <div class="step-title">3. Snapshot APFS di Ripristino</div>
-                    <div class="step-desc">Crea uno snapshot locale APFS tramite Time Machine.</div>
-                    <div class="step-actions"><button type="button" class="btn-step" onclick="eseguiPassoMac('ripristino')">&#9654; Crea Snapshot APFS</button></div>
-                </div>
-
-                <div class="step-card">
-                    <div class="step-title">4. Ottimizzazione macOS (Finder e Dock)</div>
+                    <div class="step-title">3. Ottimizzazione macOS (Finder e Dock)</div>
                     <div class="step-desc">Mostra estensioni file, barra percorso/stato Finder e ottimizza il Dock.</div>
                     <div class="step-actions"><button type="button" class="btn-step" onclick="eseguiPassoMac('ottimizza')">&#9654; Ripeti Ottimizzazione macOS</button></div>
                 </div>
 
                 <div class="step-card">
-                    <div class="step-title">5. Rosetta 2 &amp; Gestore App (Homebrew)</div>
+                    <div class="step-title">4. Snapshot APFS di Ripristino</div>
+                    <div class="step-desc">Crea uno snapshot locale APFS tramite Time Machine.</div>
+                    <div class="step-actions"><button type="button" class="btn-step" onclick="eseguiPassoMac('ripristino')">&#9654; Crea Snapshot APFS</button></div>
+                </div>
+
+                <div style="font-size:13px; font-weight:800; color:#EE7203; margin:12px 0 6px;">Fase 2 &mdash; Operatore (nome Mac e servizi, dal flusso principale)</div>
+
+                <div class="step-card highlight">
+                    <div class="step-title">5. Nome del Mac (Rinomina rapida)</div>
+                    <div class="step-desc">Cambia subito ComputerName, HostName e LocalHostName del Mac (es. se era rimasto <code>clt</code>).</div>
+                    <div class="step-actions">
+                        <input type="text" id="inStepNomeMac" class="cred-input" placeholder="Es. Mario" style="width:auto; flex:1; min-width:180px; margin-bottom:0;">
+                        <button type="button" class="btn-step arancio" onclick="eseguiPassoMac('nome', document.getElementById('inStepNomeMac').value)">&#10004; Applica Nome Mac</button>
+                    </div>
+                </div>
+
+                <div style="font-size:13px; font-weight:800; color:#EE7203; margin:12px 0 6px;">Fase 3 &mdash; Finale automatico</div>
+
+                <div class="step-card">
+                    <div class="step-title">6. Rosetta 2 &amp; Gestore App (Homebrew)</div>
                     <div class="step-desc">Verifica ed esegue l&rsquo;installazione di Rosetta 2 (Apple Silicon) e Homebrew.</div>
                     <div class="step-actions"><button type="button" class="btn-step" onclick="eseguiPassoMac('homebrew')">&#9654; Verifica Rosetta 2 e Homebrew</button></div>
                 </div>
 
                 <div class="step-card">
-                    <div class="step-title">6. Installazione Applicazioni</div>
+                    <div class="step-title">7. Installazione Applicazioni</div>
                     <div class="step-desc">Installa il profilo di applicazioni selezionato (Base, Ufficio o Gaming).</div>
                     <div class="step-actions">
                         <select id="selStepProfiloMac" class="cred-input" style="width:auto; min-width:160px; margin-bottom:0;">
@@ -692,15 +708,6 @@ open_pannello_mac() {
                             <option value="GAMING">Profilo Gaming</option>
                         </select>
                         <button type="button" class="btn-step" onclick="eseguiPassoMac('app', document.getElementById('selStepProfiloMac').value)">&#9654; Installa App</button>
-                    </div>
-                </div>
-
-                <div class="step-card highlight">
-                    <div class="step-title">7. Nome del Mac (Rinomina rapida)</div>
-                    <div class="step-desc">Cambia subito ComputerName, HostName e LocalHostName del Mac (es. se era rimasto <code>clt</code>).</div>
-                    <div class="step-actions">
-                        <input type="text" id="inStepNomeMac" class="cred-input" placeholder="Es. Mario" style="width:auto; flex:1; min-width:180px; margin-bottom:0;">
-                        <button type="button" class="btn-step arancio" onclick="eseguiPassoMac('nome', document.getElementById('inStepNomeMac').value)">&#10004; Applica Nome Mac</button>
                     </div>
                 </div>
 
@@ -744,6 +751,17 @@ open_pannello_mac() {
             document.getElementById(id).classList.add('active-view');
             btn.classList.add('active');
         }
+
+        // Scorciatoie 1 / 2 / 3 per cambiare scheda (come il pannello Windows).
+        // Non scattano mentre si scrive in un campo.
+        document.addEventListener('keydown', function(e) {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+            var tabs = { '1': 'tab-cred', '2': 'tab-portali', '3': 'tab-passaggi' };
+            var id = tabs[e.key];
+            if (!id) return;
+            var btn = document.querySelector('.tab-btn[onclick*="' + id + '"]');
+            if (btn) showTab(id, btn);
+        });
 
         function setDomMac(dom, prov, btn) {
             currentDom = dom;
@@ -916,6 +934,12 @@ open_pannello_mac() {
                 document.getElementById('bannerFine').style.display = 'block';
             } else if (pct > 5) {
                 b.innerText = 'Configurazione in corso';
+            }
+            var df = document.getElementById('daFareRow');
+            if (df) {
+                if (data.completato === true) { df.innerText = 'Tutto fatto.'; }
+                else if (pct > 5) { df.innerText = 'Da fare: ' + (data.faseCorrente || 'configurazione in corso'); }
+                else { df.innerText = 'Da fare: inserisci i dati cliente nella scheda 1. Cliente'; }
             }
         }
         window.onPCFacileMacStatusUpdate = applyStatus;
@@ -1142,7 +1166,7 @@ PYEOF
 }
 
 # Aspetta i dati del cliente dal pannello: si chiama SOLO all'inizio dei passi
-# manuali (la fase 1 non si ferma). Nessun timeout. INVIO nel terminale =
+# manuali (la fase 2 non si ferma). Nessun timeout. INVIO nel terminale =
 # ripiego minimo: nome del cliente scritto qui (servizi: nessuno tranne Cyber).
 attendi_credenziali_mac() {
     if $MODO_TEST; then DATI_RICEVUTI=true; NOME_CLIENTE="Rossi Mario"; return 0; fi
@@ -1438,42 +1462,16 @@ if $RUN_REALE; then
     open_pannello_mac "$NOME_CLIENTE" "$CRED_ACCOUNT" "$CRED_PASSWORD"
 fi
 
-# =============================================================================
-# FASE 1: DATI CLIENTE & PASSI MANUALI (operatore)
-# =============================================================================
 printf '\033]0;PC Facile Mac - v%s\007' "$SCRIPT_VERSION"
 print -r -- "\n  ${C_ORANGE:-}UNIEURO PC FACILE MAC${C_RESET:-} — ${C_BOLD:-}v$SCRIPT_VERSION${C_RESET:-}"
-titolo "FASE 1 di 2 - Dati cliente e passi manuali (operatore)"
-update_pannello_mac_status 10 "Dati cliente & Passi manuali" "Dati cliente, account e servizi..."
-$RUN_REALE && attendi_credenziali_mac
-if is_nome_generico_mac "$NOME_CLIENTE" || is_nome_generico_mac "$NOME_PROPRIO_CLIENTE"; then
-    IS_CLT_MODE=true
-    NOME_CLIENTE="Utente"
-    NOME_PROPRIO_CLIENTE="Utente"
-    CRED_ACCOUNT=""
-    CRED_PASSWORD=""
-elif ! $IS_CLT_MODE; then
-    [[ -z "$CRED_ACCOUNT" || "$CRED_ACCOUNT" == "utente@icloud.com" ]] && CRED_ACCOUNT="$(email_cliente "$NOME_CLIENTE")"
-    [[ -z "$CRED_PASSWORD" || "$CRED_PASSWORD" == "Utente123!" ]] && CRED_PASSWORD="$(password_cliente "$NOME_CLIENTE")"
-fi
-
-titolo "1. Nome del Mac"
-if $RUN_REALE && [[ -n "$NOME_CLIENTE" ]]; then
-    imposta_nome_mac "${NOME_PROPRIO_CLIENTE:-${NOME_CLIENTE##* }}"
-fi
-
-# Account e servizi indicati nel pannello (Proton, Office, antivirus, Cyber
-# Protection): pagina giusta + dati pronti, conferma con INVIO.
-invoke_auto_signup_mac "${NOME_CLIENTE:-Utente}"
+# =============================================================================
+# FASE 1: PRELIMINARI AUTOMATICI (lingua, orario, ottimizzazione, snapshot)
+# =============================================================================
+titolo "FASE 1 di 3 - Preliminari automatici"
+update_pannello_mac_status 10 "Preliminari automatici" "Lingua, orario, ottimizzazione e snapshot..."
 
 # =============================================================================
-# FASE 2: LINGUA, PROGRAMMI E AGGIORNAMENTI (automatico fino alla fine)
-# =============================================================================
-titolo "FASE 2 di 2 - Lingua, programmi e aggiornamenti (automatico)"
-info "Fase 1 completata: ora la Fase 2 prosegue dritta in automatico fino alla fine."
-
-# =============================================================================
-# PASSO 1: LINGUA & REGIONE ITALIANA
+# FASE 1 - PASSO 1: LINGUA & REGIONE ITALIANA
 # =============================================================================
 update_pannello_mac_status 15 "Lingua e Regione" "Configurazione it-IT..."
 titolo "1. Lingua e Regione (Italiano)"
@@ -1490,7 +1488,7 @@ else
 fi
 
 # =============================================================================
-# PASSO 2: SINCRONIZZAZIONE ORA & NOME MAC
+# FASE 1 - PASSO 2: SINCRONIZZAZIONE ORA
 # =============================================================================
 update_pannello_mac_status 25 "Sincronizzazione orario" "Orario di rete..."
 titolo "2. Sincronizzazione orario"
@@ -1501,25 +1499,10 @@ if $RUN_REALE; then
 fi
 
 # =============================================================================
-# PASSO 3: SNAPSHOT DI RIPRISTINO APFS
+# FASE 1 - PASSO 3: OTTIMIZZAZIONE macOS (Defaults)
 # =============================================================================
-update_pannello_mac_status 40 "Punto di Ripristino" "Creazione snapshot APFS..."
-titolo "3. Snapshot APFS di Ripristino"
-if $RUN_REALE; then
-    if sudo tmutil localsnapshot >/dev/null 2>&1; then
-        ok "Snapshot APFS creato con successo."
-        add_report "Punto di ripristino APFS" "OK"
-    else
-        info "Snapshot APFS non disponibile (proseguo)."
-        add_report "Punto di ripristino APFS" "SALTATO"
-    fi
-fi
-
-# =============================================================================
-# PASSO 4: OTTIMIZZAZIONE macOS (Defaults)
-# =============================================================================
-update_pannello_mac_status 50 "Ottimizzazione macOS" "Applicazione impostazioni Finder e Dock..."
-titolo "4. Ottimizzazione macOS"
+update_pannello_mac_status 35 "Ottimizzazione macOS" "Applicazione impostazioni Finder e Dock..."
+titolo "3. Ottimizzazione macOS"
 if $RUN_REALE; then
     defaults write NSGlobalDomain AppleShowAllExtensions -bool true 2>/dev/null
     defaults write com.apple.finder ShowPathbar -bool true 2>/dev/null
@@ -1554,10 +1537,57 @@ if $RUN_REALE; then
 fi
 
 # =============================================================================
-# PASSO 5: ROSETTA 2 & HOMEBREW
+# FASE 1 - PASSO 4: SNAPSHOT DI RIPRISTINO APFS
+# =============================================================================
+update_pannello_mac_status 45 "Punto di Ripristino" "Creazione snapshot APFS..."
+titolo "4. Snapshot APFS di Ripristino"
+if $RUN_REALE; then
+    if sudo tmutil localsnapshot >/dev/null 2>&1; then
+        ok "Snapshot APFS creato con successo."
+        add_report "Punto di ripristino APFS" "OK"
+    else
+        info "Snapshot APFS non disponibile (proseguo)."
+        add_report "Punto di ripristino APFS" "SALTATO"
+    fi
+fi
+
+# =============================================================================
+# FASE 2: DATI CLIENTE & PASSI MANUALI (operatore)
+# =============================================================================
+titolo "FASE 2 di 3 - Dati cliente e passi manuali (operatore)"
+update_pannello_mac_status 50 "Dati cliente & Passi manuali" "Dati cliente, account e servizi..."
+$RUN_REALE && attendi_credenziali_mac
+if is_nome_generico_mac "$NOME_CLIENTE" || is_nome_generico_mac "$NOME_PROPRIO_CLIENTE"; then
+    IS_CLT_MODE=true
+    NOME_CLIENTE="Utente"
+    NOME_PROPRIO_CLIENTE="Utente"
+    CRED_ACCOUNT=""
+    CRED_PASSWORD=""
+elif ! $IS_CLT_MODE; then
+    [[ -z "$CRED_ACCOUNT" || "$CRED_ACCOUNT" == "utente@icloud.com" ]] && CRED_ACCOUNT="$(email_cliente "$NOME_CLIENTE")"
+    [[ -z "$CRED_PASSWORD" || "$CRED_PASSWORD" == "Utente123!" ]] && CRED_PASSWORD="$(password_cliente "$NOME_CLIENTE")"
+fi
+
+titolo "1. Nome del Mac"
+if $RUN_REALE && [[ -n "$NOME_CLIENTE" ]]; then
+    imposta_nome_mac "${NOME_PROPRIO_CLIENTE:-${NOME_CLIENTE##* }}"
+fi
+
+# Account e servizi indicati nel pannello (Proton, Office, antivirus, Cyber
+# Protection): pagina giusta + dati pronti, conferma con INVIO.
+invoke_auto_signup_mac "${NOME_CLIENTE:-Utente}"
+
+# =============================================================================
+# FASE 3: PROGRAMMI E AGGIORNAMENTI (automatico fino alla fine)
+# =============================================================================
+titolo "FASE 3 di 3 - Programmi e aggiornamenti (automatico)"
+info "Fase 2 completata: ora la Fase 3 prosegue dritta in automatico fino alla fine."
+
+# =============================================================================
+# FASE 3 - PASSO 1: ROSETTA 2 & HOMEBREW
 # =============================================================================
 update_pannello_mac_status 60 "Gestore Pacchetti" "Verifica Homebrew e Rosetta 2..."
-titolo "5. Rosetta 2 & Gestore App (Homebrew)"
+titolo "1. Rosetta 2 & Gestore App (Homebrew)"
 if [[ "$(uname -m)" == "arm64" ]] && $RUN_REALE; then
     if /usr/bin/pgrep -q oahd 2>/dev/null; then
         ok "Rosetta 2 presente."
@@ -1582,10 +1612,10 @@ fi
 command -v brew >/dev/null 2>&1 && ok "Homebrew pronto."
 
 # =============================================================================
-# PASSO 6: INSTALLAZIONE APPLICAZIONI
+# FASE 3 - PASSO 2: INSTALLAZIONE APPLICAZIONI
 # =============================================================================
 update_pannello_mac_status 75 "Installazione App" "Download e installazione profilo..."
-titolo "6. Installazione Applicazioni"
+titolo "2. Installazione Applicazioni"
 # Profilo dal pannello se i dati sono gia' arrivati, altrimenti BASE (la
 # fase 1 non si ferma ad aspettare).
 $RUN_REALE && ! $DATI_RICEVUTI && leggi_credenziali_salvate_mac
@@ -1683,10 +1713,10 @@ elif [[ -n "$PROFILO" ]] && $RUN_REALE; then
 fi
 
 # =============================================================================
-# PASSO 7: AGGIORNAMENTI (app Homebrew e macOS)
+# FASE 3 - PASSO 3: AGGIORNAMENTI (app Homebrew e macOS)
 # =============================================================================
-titolo "7. Aggiornamenti app (Homebrew) e macOS"
-update_pannello_mac_status 80 "Aggiornamenti" "App (Homebrew) e macOS..."
+titolo "3. Aggiornamenti app (Homebrew) e macOS"
+update_pannello_mac_status 85 "Aggiornamenti" "App (Homebrew) e macOS..."
 if [[ "${MODALITA_SETUP:-}" == "POSTVENDITA" || "$PROFILO" == "NESSUNO" ]]; then
     info "Modalita' Post Vendita attiva: salto aggiornamenti lunghi Homebrew/macOS per consegna rapida."
     add_report "Aggiornamenti macOS" "SALTATO (Post Vendita)"
@@ -1726,11 +1756,11 @@ elif $RUN_REALE; then
 fi
 
 # =============================================================================
-# PASSO 8: FILEVAULT & DIAGNOSTICA
+# FASE 3 - PASSO 4: FILEVAULT & DIAGNOSTICA
 # =============================================================================
 $RUN_REALE && leggi_credenziali_salvate_mac
 update_pannello_mac_status 95 "FileVault & Scheda Consegna" "Generazione scheda cliente..."
-titolo "8. Sicurezza FileVault & Scheda Consegna"
+titolo "4. Sicurezza FileVault & Scheda Consegna"
 FV_KEY=""
 if $RUN_REALE; then
     FV_STATO="$(fdesetup status 2>/dev/null)"

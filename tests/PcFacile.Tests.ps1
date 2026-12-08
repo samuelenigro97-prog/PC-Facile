@@ -1450,3 +1450,57 @@ Describe 'Integrita'' chiamate funzioni, parametri winget e fallback catalogo ap
         $script:SrcPs1 | Should -Match 'ModalitaPostVendita'
     }
 }
+
+# Mac: stesso ordine a 3 fasi di Windows (preliminari automatici, operatore,
+# finale automatico). Il Mac non ha checkpoint: i passi sono idempotenti e
+# una ripresa riparte dall'inizio (i passi gia' fatti si saltano da soli).
+Describe 'Mac: ordine dei passi a 3 fasi come Windows' {
+    BeforeAll {
+        $script:Mac = [System.IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'setup-mac.sh'))
+    }
+    It 'la fase 1 e'' preliminari automatici (lingua, orario, ottimizzazione, snapshot)' {
+        $script:Mac | Should -Match 'FASE 1 di 3 - Preliminari automatici'
+        $iLingua = $script:Mac.IndexOf('FASE 1 - PASSO 1: LINGUA')
+        $iOrario = $script:Mac.IndexOf('FASE 1 - PASSO 2: SINCRONIZZAZIONE ORA')
+        $iOtt = $script:Mac.IndexOf('FASE 1 - PASSO 3: OTTIMIZZAZIONE')
+        $iSnap = $script:Mac.IndexOf('FASE 1 - PASSO 4: SNAPSHOT')
+        $iLingua | Should -BeGreaterThan 0
+        $iOrario | Should -BeGreaterThan $iLingua
+        $iOtt | Should -BeGreaterThan $iOrario
+        $iSnap | Should -BeGreaterThan $iOtt
+    }
+    It 'la fase 2 e'' operatore (dati cliente, nome Mac, servizi) e viene dopo i preliminari' {
+        $script:Mac | Should -Match 'FASE 2 di 3 - Dati cliente e passi manuali'
+        $script:Mac.IndexOf('FASE 1 di 3') | Should -BeLessThan $script:Mac.IndexOf('FASE 2 di 3')
+        $script:Mac.IndexOf('FASE 2 di 3') | Should -BeLessThan $script:Mac.IndexOf('FASE 3 di 3')
+    }
+    It 'la fase 3 e'' finale automatico (rosetta, app, aggiornamenti, scheda)' {
+        $script:Mac | Should -Match 'FASE 3 di 3 - Programmi e aggiornamenti'
+        $iRos = $script:Mac.IndexOf('FASE 3 - PASSO 1: ROSETTA')
+        $iApp = $script:Mac.IndexOf('FASE 3 - PASSO 2: INSTALLAZIONE APPLICAZIONI')
+        $iAgg = $script:Mac.IndexOf('FASE 3 - PASSO 3: AGGIORNAMENTI')
+        $iSch = $script:Mac.IndexOf('FASE 3 - PASSO 4: FILEVAULT')
+        $iRos | Should -BeGreaterThan 0
+        $iApp | Should -BeGreaterThan $iRos
+        $iAgg | Should -BeGreaterThan $iApp
+        $iSch | Should -BeGreaterThan $iAgg
+    }
+    It 'niente piu'' "FASE 1 di 2" / "FASE 2 di 2"' {
+        $script:Mac | Should -Not -Match 'FASE [12] di 2'
+    }
+    It 'il pannello Mac ha scorciatoie 1/2/3, riga Da fare e Passaggi nello stesso ordine' {
+        $script:Mac | Should -Match "document.addEventListener\('keydown'"
+        $script:Mac | Should -Match 'daFareRow'
+        $iTab = $script:Mac.IndexOf('tab-passaggi')
+        $iOtt = $script:Mac.IndexOf('3. Ottimizzazione macOS', $iTab)
+        $iSnap = $script:Mac.IndexOf('4. Snapshot APFS', $iTab)
+        $iNome = $script:Mac.IndexOf('5. Nome del Mac', $iTab)
+        $iOtt | Should -BeGreaterThan 0
+        $iSnap | Should -BeGreaterThan $iOtt
+        $iNome | Should -BeGreaterThan $iSnap
+    }
+    It 'Post Vendita Mac salta ancora app, aggiornamenti e scheda' {
+        $script:Mac | Should -Match 'PROFILO="NESSUNO"'
+        $script:Mac | Should -Match 'salto generazione Scheda-Consegna-Cliente\.pdf'
+    }
+}
