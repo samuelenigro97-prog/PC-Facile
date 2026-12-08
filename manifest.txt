@@ -1,8 +1,8 @@
 # manifest.txt - file della chiavetta PC Facile con il loro SHA256.
 # Generato da tools/aggiorna-manifest.ps1: NON modificare a mano.
 # Include i file Wi-Fi del negozio (wifi/wifi.txt, wifi/UNIEURO_EXPO.xml).
-db2f12d06b3d32a335d6c6d2ef5452b9f65af15afcf965287c1f6a1aa552a69b  setup-pc.ps1
-ac6f9f165af0c7ebb0670d441a194020053acf01dbcdb9e2bb98fcd353f49656  setup-pc.ps1.sha256
+947c21511ee86a9b896e47e991c8cb5eadb8f05f8ada04a8e483f4e4cc0a9a0f  setup-pc.ps1
+b57bbc4e1951c925451a36191b6cd6445dfb474a04c36f01cf6d97b324431b2c  setup-pc.ps1.sha256
 5483b8454fc292a0f8525eb2c1603fe36e4893e60339af757a53b05939cf6e25  PC Facile Windows.bat
 141061b9f3ead2b814404cafe56a32c1bb3f5bd5c2e966a2edcc4b0fbf93928d  Post Vendita.bat
 78295f55b371691415873c806a75f44eef8c5381dd1bb9741b06db64b79d6e6c  PC Facile Mac.command
