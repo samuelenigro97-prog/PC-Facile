@@ -110,22 +110,23 @@ console, nel pannello e nel riepilogo.
 
 | Step | Azione |
 |------|--------|
-| **Fase 1** | **Programmi e lingua (automatico)** — intanto inserisci i dati del cliente nel pannello |
-| 1  | **Punto di ripristino** (opzionale, di default saltato per risparmiare SSD). *Salta se già creato oggi* |
-| 2  | **Rimozione antivirus di prova** (prima delle installazioni, così non le bloccano). Non tocca l'antivirus della card indicata nel pannello. *Salta se non ce ne sono* |
-| 3  | Lingua/regione **Italiano (it-IT)** + tastiera + language pack + propagazione a login/nuovi utenti. *Salta se Windows è già tutto in italiano* |
-| 4  | Visual C++ (*saltato se già presente*) + **App + browser** del profilo scelto nel pannello (**Base** se i dati non sono ancora arrivati; se poi arriva un profilo più ampio si aggiungono le app mancanti). **Chrome** per tutti, **Opera GX** con GAMING. *Le app già installate si saltano* |
-| 5  | **Office: installazione** della suite indicata nel pannello (Microsoft 365 / perpetuo → app Microsoft 365; LibreOffice; nessuna) + collegamenti sul Desktop. È il primo passo che usa i dati del cliente: se non sono ancora arrivati, qui li aspetta |
-| **Fase 2** | **Passi manuali dell'operatore** (con i dati del pannello) — intanto la **pulizia gira in background** |
-| 6  | **Nome cliente** (nome visualizzato dell'account **e** nome del PC) |
-| 7  | **Account cliente** (col cliente davanti): si apre la registrazione del tipo di email scelto, con email e password pronte da incollare (E/P, INVIO a fine) |
-| 8  | **Office: attivazione** con la card PIN (`microsoft365.com/setup` o `office.com/setup`). *Salta se Office è già attivato o se non c'è una card* |
-| 9  | **Antivirus** della card indicata (McAfee/Norton), altrimenti Windows Defender. *Se un antivirus è già installato (Centro sicurezza di Windows o programmi installati) il passo si salta: "già installato"* |
-| 10 | **Unieuro Cyber Protection** (opzionale, solo se indicato nel pannello) — sito + credenziali app |
-| **Fase 3** | **Pulizia, driver e aggiornamenti (automatico)** |
-| 11 | **Pulizia e ottimizzazione** (partita in background nella fase 2, qui si attende la fine): bloatware OEM, promo dal menu Start, avvio automatico, OneDrive, **privacy**, piccole comodità Windows |
-| 12 | **Driver**: scheda video dedicata (tool del produttore) + driver generici da Windows Update |
-| 13 | **Aggiornamenti — sempre per ultimi**: app (`winget upgrade --all`), app del **Microsoft Store**, e **Windows Update** (scaricati in background, installati a fine lavoro prima del riavvio) |
+| **Fase 1** | **Preliminari (automatico)** — lingua e pulizia per prime, prima di Office e account; intanto inserisci i dati del cliente nel pannello |
+| 1  | Lingua/regione **Italiano (it-IT)** + tastiera + language pack + propagazione a login/nuovi utenti. *Salta se Windows è già tutto in italiano* |
+| 2  | **Pulizia e ottimizzazione**: bloatware OEM, promo dal menu Start, avvio automatico, OneDrive, **privacy**, piccole comodità Windows — prima delle installazioni |
+| 3  | **Punto di ripristino** (opzionale, di default saltato per risparmiare SSD) sul sistema già pulito, prima delle installazioni. *Salta se già creato oggi* |
+| **Fase 2** | **Passi dell'operatore** (con i dati del pannello) |
+| 4  | **Rimozione antivirus di prova** (prima delle installazioni, così non le bloccano). Non tocca l'antivirus della card indicata nel pannello — per questo gira qui, dopo i dati, e non tra i preliminari. È qui che lo script aspetta i dati del cliente, se non sono ancora arrivati. *Salta se non ce ne sono* |
+| 5  | **Unieuro Everyday Digital (Priorità)**: Unieuro Secure + Cyber Protection |
+| 6  | **Office: installazione** della suite indicata nel pannello (Microsoft 365 / perpetuo → app Microsoft 365; LibreOffice; nessuna) + collegamenti sul Desktop |
+| 7  | **Nome cliente** (nome visualizzato dell'account **e** nome del PC) |
+| 8  | **Account cliente** (col cliente davanti): si apre la registrazione del tipo di email scelto, con email e password pronte da incollare (E/P, INVIO a fine) |
+| 9  | **Office: attivazione** con la card PIN (`microsoft365.com/setup` o `office.com/setup`). *Salta se Office è già attivato o se non c'è una card* |
+| 10 | **Antivirus** della card indicata (McAfee/Norton), altrimenti Windows Defender. *Se un antivirus è già installato (Centro sicurezza di Windows o programmi installati) il passo si salta: "già installato"* |
+| 11 | **Unieuro Cyber Protection** (opzionale, solo se indicato nel pannello) — sito + credenziali app |
+| **Fase 3** | **Programmi, driver e aggiornamenti (automatico)** |
+| 12 | Visual C++ (*saltato se già presente*) + **App + browser** del profilo scelto nel pannello (**Base** se i dati non sono ancora arrivati; se poi arriva un profilo più ampio si aggiungono le app mancanti). **Chrome** per tutti, **Opera GX** con GAMING. *Le app già installate si saltano* |
+| 13 | **Driver**: scheda video dedicata (tool del produttore) + driver generici da Windows Update |
+| 14 | **Aggiornamenti — sempre per ultimi**: app (`winget upgrade --all`), app del **Microsoft Store**, e **Windows Update** (scaricati in background, installati a fine lavoro prima del riavvio) |
 | —  | **Report finale & Consegna**: verifica finale + diagnostica **Salute SSD (SMART)**, **Salute Batteria** (notebook) e **Licenza Windows** + **Scheda Consegna Cliente PDF** sul Desktop (unico file per il cliente; se il disco è cifrato contiene la **chiave di ripristino BitLocker** in un riquadro "Conserva questa chiave") + riavvio |
 
 **Profili app** (browser incluso: Chrome, o Opera GX per GAMING):
