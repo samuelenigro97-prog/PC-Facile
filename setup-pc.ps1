@@ -1869,7 +1869,7 @@ function Update-PannelloStatus {
             }
             if ($Stato) { $Global:PannelloStatus.Tasks[$TaskId].Stato = $Stato }
             if ($Dettaglio) { $Global:PannelloStatus.Tasks[$TaskId].Dettaglio = $Dettaglio }
-            if ($Stato -in @('running', 'error', 'done')) { Update-GitHubLiveLog }
+            if ($Stato -in @('running', 'error', 'done')) { try { Update-GitHubLiveLog } catch {} }
         }
 
         # Aggiorna il titolo della finestra console con percentuale e fase
@@ -2972,6 +2972,53 @@ function Open-PannelloOperatore {
             background: var(--u-orange);
             color: #050a14;
         }
+        .tab-step-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            max-width: 190px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tab-btn[aria-selected="true"] .tab-step-name { color: #fed7aa; }
+        @keyframes lampeggia {
+            0%, 100% { border-color: rgba(238, 114, 3, 0.55); box-shadow: 0 0 0 rgba(238, 114, 3, 0); }
+            50% { border-color: #EE7203; box-shadow: 0 0 14px rgba(238, 114, 3, 0.65); }
+        }
+        .tab-btn.attesa { animation: lampeggia 1.1s ease-in-out infinite; color: #fff; }
+        .dafare-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 10px 2px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .dafare-row .dafare-titolo { font-weight: 800; color: #fed7aa; }
+        .dafare-item { background: rgba(11, 19, 35, 0.85); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 3px 10px; }
+        .dafare-item.fatto { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+        .dafare-item.attesa { color: #fed7aa; border-color: rgba(238, 114, 3, 0.55); }
+        .barra-secondaria {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 2px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .sotto-sezione { margin-bottom: 14px; }
+        .strumenti-titolo {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fed7aa;
+            margin: 6px 0 10px;
+            padding-left: 8px;
+            border-left: 3px solid #EE7203;
+        }
 
         .section-view { display: none; }
         .section-view.active-view {
@@ -3535,10 +3582,12 @@ function Open-PannelloOperatore {
                         <div><span class="muted">Ora:</span> <span id="currentFaseText" class="current-fase">In attesa dello script</span></div>
                         <div id="currentDetailText" class="current-detail"></div>
                     </div>
-                    <button type="button" id="btnInviaLog" class="btn-skip-task" style="background:#0f294a; border-color:#38bdf8; color:#bae6fd; padding:6px 12px; font-size:13px;" onclick="inviaLogOra(this)">Invia log</button>
                     <button type="button" id="btnSkipCurrent" class="btn-skip-task" style="display:none; background:#431407; border-color:#EE7203; color:#fed7aa; padding:6px 12px; font-size:13px;" onclick="saltaOperazione('current')">Salta operazione in corso &#10140;</button>
                 </div>
             </div>
+
+            <!-- DA FARE: AZIONI MANUALI RIMASTE -->
+            <div class="dafare-row" id="daFareRow"><span class="dafare-titolo">Da fare:</span><span class="dafare-item">Avvio in corso&hellip;</span></div>
 
             <!-- SCHEDE -->
             <div class="tab-bar" role="tablist" aria-label="Sezioni del pannello">
@@ -3546,17 +3595,17 @@ function Open-PannelloOperatore {
                     <span><span class="tab-lungo">&#128100; </span>1. Cliente</span>
                 </button>
                 <button type="button" class="tab-btn" role="tab" id="btn-tab-live" aria-controls="view-tab-live" aria-selected="false" onclick="apriScheda('tab-live')">
-                    <span><span class="tab-lungo">&#128202; </span>2. Avanzamento</span> <span id="taskCountBadge" class="tab-badge-num">0/13</span>
+                    <span><span class="tab-lungo">&#128202; </span>2. Avanzamento</span> <span id="tabLiveStepName" class="tab-step-name"></span> <span id="taskCountBadge" class="tab-badge-num">0/13</span>
                 </button>
-                <button type="button" class="tab-btn" role="tab" id="btn-tab-portali" aria-controls="view-tab-portali" aria-selected="false" onclick="apriScheda('tab-portali')">
-                    <span><span class="tab-lungo">&#127760; </span>3. Portali</span>
+                <button type="button" class="tab-btn" role="tab" id="btn-tab-strumenti" aria-controls="view-tab-strumenti" aria-selected="false" onclick="apriScheda('tab-strumenti')">
+                    <span><span class="tab-lungo">&#128295; </span>3. Strumenti</span>
                 </button>
-                <button type="button" class="tab-btn" role="tab" id="btn-tab-passaggi" aria-controls="view-tab-passaggi" aria-selected="false" onclick="apriScheda('tab-passaggi')">
-                    <span><span class="tab-lungo">&#128295; </span>4. Passaggi</span>
-                </button>
-                <button type="button" class="tab-btn" role="tab" id="btn-tab-remoto" aria-controls="view-tab-remoto" aria-selected="false" onclick="apriScheda('tab-remoto')">
-                    <span><span class="tab-lungo">&#9889; </span>5. Comandi / IA</span>
-                </button>
+            </div>
+
+            <!-- BARRA SECONDARIA -->
+            <div class="barra-secondaria">
+                <button type="button" id="btnInviaLog" class="btn-skip-task" style="background:#0f294a; border-color:#38bdf8; color:#bae6fd; padding:6px 12px; font-size:13px;" onclick="inviaLogOra(this)">Invia log</button>
+                <span>Tasti 1 / 2 / 3 per cambiare scheda</span>
             </div>
         </div>
 
@@ -3566,7 +3615,7 @@ function Open-PannelloOperatore {
             <ul id="completionAvvisi"></ul>
             <p>Sul Desktop di questo PC c'&egrave; solo la scheda di consegna: <strong>Scheda-Consegna-Cliente.pdf</strong> (se il PDF non si crea, resta la versione <strong>.html</strong> da stampare). Il riepilogo tecnico &egrave; in <code>C:\ProgramData\PCFacile\log</code>.</p>
             <div style="margin-top: 8px;">
-                <button type="button" class="btn-sec" onclick="apriScheda('tab-passaggi')">&#128295; Ripeti o correggi singoli passaggi</button>
+                <button type="button" class="btn-sec" onclick="apriScheda('tab-strumenti'); document.getElementById('view-tab-passaggi').scrollIntoView();">&#128295; Ripeti o correggi singoli passaggi</button>
             </div>
         </div>
 
@@ -3707,8 +3756,10 @@ function Open-PannelloOperatore {
             </div>
         </div>
 
-        <!-- SCHEDA 3: PORTALI -->
-        <div id="view-tab-portali" class="section-view" role="tabpanel" aria-labelledby="btn-tab-portali">
+        <!-- SCHEDA 3: STRUMENTI (Portali + Passaggi singoli + Comandi / IA) -->
+        <div id="view-tab-strumenti" class="section-view" role="tabpanel" aria-labelledby="btn-tab-strumenti">
+            <div id="view-tab-portali" class="sotto-sezione">
+                <div class="strumenti-titolo">&#127760; Portali</div>
             <div class="card">
                 <div class="links-grid" id="portalLinksGrid">
                     <div class="portal-divider">Account ed email</div>
@@ -3736,8 +3787,8 @@ function Open-PannelloOperatore {
             </div>
         </div>
 
-        <!-- SCHEDA 4: PASSAGGI SINGOLI (stesso ordine 1..13) -->
-        <div id="view-tab-passaggi" class="section-view" role="tabpanel" aria-labelledby="btn-tab-passaggi">
+            <div id="view-tab-passaggi" class="sotto-sezione">
+                <div class="strumenti-titolo">&#128295; Passaggi singoli</div>
             <div class="card">
                 <div class="card-subtitle">Esegui o ripeti singolarmente qualsiasi passaggio nello stesso ordine della procedura (1..13). Utile se un passo &egrave; andato male o se devi correggere subito il <strong>nome utente / nome PC</strong> (es. rimasto <code>clt clt</code>).</div>
 
@@ -3978,8 +4029,8 @@ function Open-PannelloOperatore {
             </div>
         </div>
 
-        <!-- SCHEDA 5: COMANDI / ASSISTENTE IA & TELECOMANDO REMOTO -->
-        <div id="view-tab-remoto" class="section-view" role="tabpanel" aria-labelledby="btn-tab-remoto">
+            <div id="view-tab-remoto" class="sotto-sezione">
+                <div class="strumenti-titolo">&#9889; Comandi / IA</div>
             <div class="card">
                 <div class="step-tool-head" style="margin-bottom:8px;">
                     <div class="step-tool-title">&#9889; Assistente Istruzioni &amp; Telecomando Remoto</div>
@@ -4036,6 +4087,7 @@ function Open-PannelloOperatore {
                     </div>
                     <pre id="outComandoRemoto" style="margin:0; padding:10px; background:#000814; color:#e2e8f0; border-radius:6px; font-family:Consolas,monospace; font-size:12px; max-height:280px; overflow:auto; white-space:pre-wrap; word-break:break-word;">Pronto. Scrivi un'istruzione qui sopra o inviala da remoto tramite la chat sul tuo Mac/iPhone.</pre>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -4130,6 +4182,16 @@ function Open-PannelloOperatore {
             var views = document.querySelectorAll('.section-view');
             for (var j = 0; j < views.length; j++) views[j].classList.toggle('active-view', views[j].id === 'view-' + tabId);
         }
+
+        // Scorciatoie da tastiera 1 / 2 / 3 per cambiare scheda (mai mentre si scrive in un campo).
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            var t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+            if (e.key === '1') apriScheda('tab-cred');
+            else if (e.key === '2') apriScheda('tab-live');
+            else if (e.key === '3') apriScheda('tab-strumenti');
+        });
 
         var currentModalita = 'COMPLETA';
 
@@ -4637,16 +4699,20 @@ function Open-PannelloOperatore {
 
             var tasks = data.Tasks || data.tasks;
             var errori = [];
+            var datiUsati = false;
             if (tasks) {
                 var doneCount = 0;
+                var nomeInCorso = '';
                 for (var key in tasks) {
                     var task = tasks[key];
                     var row = el('task-' + key);
                     var stato = ((task.Stato || task.stato || 'pending') + '').toLowerCase();
                     var dettaglio = task.Dettaglio || task.dettaglio || '';
                     if (stato === 'done' || stato === 'skipped' || stato === 'error') doneCount++;
+                    if ((key === 'account' || key === 'everyday' || key === 'office') && (stato === 'done' || stato === 'skipped' || stato === 'running')) datiUsati = true;
                     if (!row) continue;
                     var nome = row.querySelector('.task-name').innerText.replace(/^\d+\.\s*/, '');
+                    if (stato === 'running') nomeInCorso = nome;
                     if (stato === 'error') errori.push(nome + (dettaglio ? ': ' + dettaglio : ''));
                     row.className = 'task-item ' + stato;
                     if (key === 'cyber') row.style.display = /Everyday/i.test(dettaglio) ? 'none' : '';
@@ -4671,6 +4737,8 @@ function Open-PannelloOperatore {
                     row.querySelector('.task-detail').innerText = (dettaglio && stato !== 'pending' && stato !== 'done') ? dettaglio : '';
                 }
                 el('taskCountBadge').innerText = doneCount + '/' + TASK_KEYS.length;
+                var elStep = el('tabLiveStepName');
+                if (elStep) elStep.innerText = nomeInCorso ? '\u00b7 ' + nomeInCorso : '';
             }
             if (!_stepNomeEdited && (data.NomeUtenteAttuale || data.NomePcAttuale) && !val('inNome') && !val('inCognome')) {
                 var inU = el('inStepNomeUtente'), inP = el('inStepNomePc');
@@ -4714,6 +4782,20 @@ function Open-PannelloOperatore {
             // solo se l'operatore non ha gia' scelto una scheda).
             if (!schedaScelta && !data.InAttesaDati && (pct > 5 || completato)) { apriScheda('tab-live', true); schedaScelta = true; }
             if (data.InAttesaDati) { apriScheda('tab-cred', true); }
+            // Riga "Da fare" + lampeggio della scheda Cliente quando il PC aspetta dati.
+            var btnCred = el('btn-tab-cred');
+            if (btnCred) btnCred.classList.toggle('attesa', !!data.InAttesaDati);
+            var daFare = el('daFareRow');
+            if (daFare) {
+                var voci = [];
+                if (data.InAttesaDati) voci.push('<span class="dafare-item attesa">&#9998; Inserisci i dati del cliente</span>');
+                else if (datiUsati) voci.push('<span class="dafare-item fatto">&#10003; Dati cliente inseriti</span>');
+                else voci.push('<span class="dafare-item">Dati cliente: in arrivo</span>');
+                if (errori.length > 0) voci.push('<span class="dafare-item attesa">&#9888; Rivedi ' + errori.length + (errori.length === 1 ? ' passaggio in errore' : ' passaggi in errore') + '</span>');
+                if (completato && errori.length === 0) voci.push('<span class="dafare-item fatto">&#10003; Tutto fatto: pronto per la consegna</span>');
+                else if (!completato && errori.length === 0 && !data.InAttesaDati) voci.push('<span class="dafare-item">&#8635; Nessuna azione manuale: il PC lavora da solo</span>');
+                daFare.innerHTML = '<span class="dafare-titolo">Da fare:</span>' + voci.join('');
+            }
             aggiornaIndicatore();
         }
 
@@ -8045,6 +8127,28 @@ function Installa-Pacchetto {
         }
     }
 
+    # 1b. Diretto PRIMA di winget per le app con fallimento winget prevedibile:
+    #     - Spotify: l'installer rifiuta il contesto amministratore (codice -1),
+    #       quindi winget non puo' mai riuscire con lo script elevato;
+    #     - AIMP: il catalogo winget punta alla versione 5.10.2418 rimossa da
+    #       aimp.ru (404). Per queste due vado subito all'installer ufficiale,
+    #       cosi' l'operatore non vede un errore rosso che si risolve da solo.
+    #     Se il download diretto fallisce, si prosegue col flusso winget normale.
+    $direttoPrima = @('Spotify.Spotify', 'AIMP.AIMP')
+    $direttoGiaProvato = $false
+    if ($direttoPrima -contains $WingetId) {
+        Write-Info "Per $Nome uso direttamente l'installer ufficiale (winget non affidabile per questa app)..."
+        $direttoGiaProvato = $true
+        $lnkPrimaDiretto = @(Get-StartMenuLnks | ForEach-Object { $_.FullName })
+        if (Install-AppDirectFallback -Nome $Nome -WingetId $WingetId) {
+            Add-Report "$Nome (installazione)" "OK (download diretto)"
+            Add-IconaDesktop -Nome $Nome -LnkPrima $lnkPrimaDiretto
+            $Global:UltimaInstallOk = $true
+            return
+        }
+        Write-Info "Download diretto non riuscito per $Nome: provo comunque winget..."
+    }
+
     # 2. Se l'offline non e' presente, prova Winget; se Winget non e' disponibile su
     #    questo PC (es. immagine OEM di fabbrica senza VCLibs/UI.Xaml), usa SUBITO
     #    il download diretto ufficiale (curl.exe) invece di fallire!
@@ -8181,9 +8285,10 @@ function Installa-Pacchetto {
             return
         }
 
-        # Se un pacchetto (Spotify, WhatsApp Store 9NKSQGP7F2NH, AIMP 404, ecc.) fallisce al primo
+        # Se un pacchetto (es. WhatsApp Store 9NKSQGP7F2NH) fallisce al primo
         # tentativo con Winget, prova subito a riparare le sorgenti (una sola volta per msstore 0x8a15005e)
         # oppure passa direttamente all'installer ufficiale (Install-AppDirectFallback) senza ripetere 3 volte!
+        # (Spotify e AIMP non arrivano qui: vanno in diretto al punto 1b.)
         if (($WingetId -match '^[A-Z0-9]{12}$' -or $erroriSorgente -contains $codeInstall) -and -not $riparatoQui) {
             Write-Info "Errore sorgente/certificato Store ($codeInstall): riparo le sorgenti winget e riprovo..."
             Repair-WingetSources -Forza
@@ -8234,7 +8339,8 @@ function Installa-Pacchetto {
 
     # Fallback finale: se tutti i tentativi Winget sono falliti, prova il download
     # diretto dell'installer ufficiale prima di segnalare l'app come non installata.
-    if (Install-AppDirectFallback -WingetId $WingetId -Nome $Nome) {
+    # (Saltato se il download diretto e' gia' stato provato al punto 1b.)
+    if (-not $direttoGiaProvato -and (Install-AppDirectFallback -WingetId $WingetId -Nome $Nome)) {
         Add-Report "$Nome (installazione)" "OK"
         Add-IconaDesktop -Nome $Nome -LnkPrima $lnkPrima
         $Global:UltimaInstallOk = $true

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PC Facile Chromebook - Configurazione ChromeOS v13.18.0</title>
+    <title>PC Facile Chromebook - Configurazione ChromeOS v13.29.1</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
         body {
@@ -314,7 +314,7 @@
                     <div class="u-logo">UNIEURO</div>
                     <div class="brand-titles">
                         <h1>PC Facile &mdash; Chromebook (ChromeOS)</h1>
-                        <p id="versioneText">Script PC Facile Chromebook v13.18.0 (2026-11-25) &middot; Avvio diretto da USB</p>
+                        <p id="versioneText">Script PC Facile Chromebook v13.29.1 (2026-11-27) &middot; Avvio diretto da USB</p>
                     </div>
                 </div>
                 <div class="badge-stato" id="badgeStato">ChromeOS Rilevato &middot; Pronto</div>
@@ -442,7 +442,7 @@
                             <input type="radio" name="profilo" value="BASE" checked>
                             <div>
                                 <div class="choice-title">Profilo BASE</div>
-                                <div class="choice-sub">Office/PDF, Unieuro Secure, VLC, WhatsApp, Zoom</div>
+                                <div class="choice-sub">Sicurezza Unieuro (Secure, Cyber, Browsing), Microsoft 365, Collabora, Reader, Zoom, WhatsApp, Spotify, VLC, RAR</div>
                             </div>
                         </label>
                         <label class="choice" id="profUfficio" onclick="selezionaProfilo('UFFICIO')">
@@ -585,7 +585,7 @@
             <div class="terminal-box" id="termLog">
                 <div class="t-bar">
                     <span>UNIEURO &middot; CONSOLE PC FACILE CHROMEBOOK</span>
-                    <span id="termVer">v13.18.0</span>
+                    <span id="termVer">v13.29.1</span>
                 </div>
                 <div id="termOutput"></div>
             </div>
@@ -605,7 +605,7 @@
                     <div class="sc-logo"><span>UNIEURO</span> &middot; SCHEDA DI CONSEGNA CHROMEBOOK</div>
                     <div style="text-align:right; font-size:12.5px;">
                         <div><strong>Data:</strong> <span id="scData"></span></div>
-                        <div><strong>Versione Kit:</strong> v13.18.0</div>
+                        <div><strong>Versione Kit:</strong> v13.29.1</div>
                     </div>
                 </div>
 
@@ -697,7 +697,7 @@
         // Catalogo app Chromebook nello stesso ordine logico e cromatico di Windows (Get-DesktopIconPriority) e Mac
         // PRIME DUE APP: 1. Unieuro Secure, 2. Unieuro Cyber Protection (+ Browsing Protection) -> poi Office -> Browser/Chat -> Multimedia
         var CATALOGO_CHROMEBOOK = [
-            { fascia: "1. Sicurezza Unieuro (Prime 2 App Prioritarie: Unieuro Secure & Cyber Protection)", nome: "Unieuro Secure (F-Secure ChromeOS)", colore: "#0284c7", profili: ["BASE", "UFFICIO", "GAMING"], desc: "1a App: Antivirus, VPN e protezione identita'", url: "https://play.google.com/store/apps/details?id=com.fsecure.ms.unieuro", web: "https://my.f-secure.com" },
+            { fascia: "1. Sicurezza Unieuro (Prime 2 App Prioritarie: Unieuro Secure & Cyber Protection)", nome: "Unieuro Secure (F-Secure ChromeOS)", colore: "#0284c7", profili: ["BASE", "UFFICIO", "GAMING"], desc: "1a App: Antivirus, VPN e protezione identita'", url: "https://play.google.com/store/apps/details?id=com.fsecure.ms.unieurosecure", web: "https://my.f-secure.com" },
             { fascia: "1. Sicurezza Unieuro (Prime 2 App Prioritarie: Unieuro Secure & Cyber Protection)", nome: "Unieuro Cyber Protection", colore: "#f97316", profili: ["BASE", "UFFICIO", "GAMING"], desc: "2a App: Portale protezione Cybersecurity Unieuro", url: "https://unieuro-cyber-protection.covercare.it/login", web: "https://unieuro-cyber-protection.covercare.it/login" },
             { fascia: "1. Sicurezza Unieuro (Prime 2 App Prioritarie: Unieuro Secure & Cyber Protection)", nome: "Browsing Protection by F-Secure", colore: "#EE7203", profili: ["BASE", "UFFICIO", "GAMING"], desc: "Estensione Chrome obbligatoria per navigazione e home banking", url: "https://chromewebstore.google.com/detail/browsing-protection-by-f/jmjjnhpacphpjmnnlnccpfmhkcloaade", web: "https://chromewebstore.google.com/detail/browsing-protection-by-f/jmjjnhpacphpjmnnlnccpfmhkcloaade" },
 
@@ -911,7 +911,7 @@
             var email = document.getElementById("inEmail").value.trim();
             if (passSec) copiaTesto(passSec, "Password Unieuro Secure copiata negli appunti");
             else if (email) copiaTesto(email, "Email Unieuro Secure copiata negli appunti");
-            window.open("https://play.google.com/store/apps/details?id=com.fsecure.ms.unieuro", "_blank");
+            window.open("https://play.google.com/store/apps/details?id=com.fsecure.ms.unieurosecure", "_blank");
         }
 
         function apriBrowsingProtection() {
