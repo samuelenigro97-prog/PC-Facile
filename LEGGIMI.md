@@ -115,7 +115,7 @@ console, nel pannello e nel riepilogo.
 | 2  | **Pulizia e ottimizzazione**: bloatware OEM, promo dal menu Start, avvio automatico, OneDrive, **privacy**, piccole comodità Windows — prima delle installazioni |
 | 3  | **Punto di ripristino** (opzionale, di default saltato per risparmiare SSD) sul sistema già pulito, prima delle installazioni. *Salta se già creato oggi* |
 | **Fase 2** | **Passi dell'operatore** (con i dati del pannello) |
-| 4  | **Rimozione antivirus di prova** (prima delle installazioni, così non le bloccano). Non tocca l'antivirus della card indicata nel pannello — per questo gira qui, dopo i dati, e non tra i preliminari. È qui che lo script aspetta i dati del cliente, se non sono ancora arrivati. *Salta se non ce ne sono*. |
+| 4  | **Rimozione antivirus di prova** (prima delle installazioni, così non le bloccano). Non tocca l'antivirus della card indicata nel pannello — per questo gira qui, dopo i dati, e non tra i preliminari. È qui che lo script aspetta i dati del cliente, se non sono ancora arrivati. *Salta se non ce ne sono*. Se McAfee (o Norton) resiste alla rimozione standard, parte il tool dedicato (MCPR / NRnR): il passo resta **"Azione richiesta"** nel pannello finché non lo completi a mano — MCPR chiede un codice di verifica — e riavvii; la configurazione non si chiude come completata e la ripresa ricontrolla questo passo |
 | 5  | **Unieuro Everyday Digital (Priorità)**: Unieuro Secure + Cyber Protection |
 | 6  | **Office: installazione** della suite indicata nel pannello (Microsoft 365 / perpetuo → app Microsoft 365; LibreOffice; nessuna) + collegamenti sul Desktop |
 | 7  | **Nome cliente** (nome visualizzato dell'account **e** nome del PC) |

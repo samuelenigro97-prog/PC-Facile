@@ -1504,3 +1504,43 @@ Describe 'Mac: ordine dei passi a 3 fasi come Windows' {
         $script:Mac | Should -Match 'salto generazione Scheda-Consegna-Cliente\.pdf'
     }
 }
+
+# Rimozione antivirus di prova: McAfee e' lento e MCPR va completato a mano
+# (codice di verifica CAPTCHA); finche' l'antivirus non e' sparito il passo
+# resta in stato 'azione' e il checkpoint non avanza oltre avprova.
+Describe 'Rimozione antivirus di prova (MCPR)' {
+    BeforeAll {
+        $script:Src = [System.IO.File]::ReadAllText($script:SetupPath)
+        $script:Html = [System.IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'pannello/pannello-operatore.html'))
+    }
+    It 'il disinstallatore standard ha 120 secondi, non 30' {
+        $script:Src | Should -Match '\$tAv -lt 240'
+        $script:Src | Should -Not -Match '\$tAv -lt 60'
+    }
+    It 'avprova va in stato azione (non done) se McAfee o Norton resistono' {
+        $script:Src | Should -Match '\$toolDedicatoAvviato = \$mcafeeResta -or \$nortonResta'
+        $script:Src | Should -Match 'Update-PannelloStatus -TaskId "avprova" -Stato "azione"'
+        $script:Src | Should -Match '\$Global:AvProvaAzioneRichiesta = \$true'
+    }
+    It 'il dettaglio azione nomina il tool giusto (MCPR con codice, NRnR Solo rimozione)' {
+        $script:Src | Should -Match 'completa MCPR \(inserisci il codice di verifica\)'
+        $script:Src | Should -Match 'completa NRnR'
+        $script:Src | Should -Match 'Solo rimozione'
+    }
+    It 'il checkpoint non avanza oltre avprova finche'' l''azione e'' in sospeso' {
+        $script:Src | Should -Match 'if \(\$Global:AvProvaAzioneRichiesta\)'
+        $script:Src | Should -Match 'Save-Fase \$idxAvProva'
+    }
+    It 'il pannello mostra lo stato azione (badge, riga Da fare) e non lo conta come fatto' {
+        $script:Html | Should -Match 'badge-azione'
+        $script:Html | Should -Match "stato === 'azione'"
+        $script:Html | Should -Match 'Azione richiesta'
+        $script:Html | Should -Match 'azioni\.length'
+    }
+    It 'la configurazione non si chiude come completata con un''azione in sospeso' {
+        $script:Src | Should -Match 'azioniPendenti'
+    }
+    It 'lo stato azione scatena anche il live log su GitHub' {
+        $script:Src | Should -Match '''azione'''
+    }
+}

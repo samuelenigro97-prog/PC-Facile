@@ -1852,15 +1852,24 @@ function Update-PannelloStatus {
         if ($AttesaDati) { $Global:PannelloStatus.InAttesaDati = ($AttesaDati -eq 'si') }
         if ($Dettaglio -and -not $TaskId) { $Global:PannelloStatus.Dettaglio = $Dettaglio }
         if ($Completato) {
-            $Global:PannelloStatus.Completato = $true
-            $Global:PannelloStatus.Percentuale = 100
-            if ($Global:PannelloStatus.Tasks) {
-                foreach ($k in @($Global:PannelloStatus.Tasks.Keys)) {
-                    if ($Global:PannelloStatus.Tasks[$k].Stato -eq "pending") {
-                        $Global:PannelloStatus.Tasks[$k].Stato = "done"
-                        $Global:PannelloStatus.Tasks[$k].Dettaglio = "Completato"
+            $azioniPendenti = @($Global:PannelloStatus.Tasks.Keys | Where-Object { $Global:PannelloStatus.Tasks[$_].Stato -eq "azione" })
+            if ($azioniPendenti.Count -eq 0) {
+                $Global:PannelloStatus.Completato = $true
+                $Global:PannelloStatus.Percentuale = 100
+                if ($Global:PannelloStatus.Tasks) {
+                    foreach ($k in @($Global:PannelloStatus.Tasks.Keys)) {
+                        if ($Global:PannelloStatus.Tasks[$k].Stato -eq "pending") {
+                            $Global:PannelloStatus.Tasks[$k].Stato = "done"
+                            $Global:PannelloStatus.Tasks[$k].Dettaglio = "Completato"
+                        }
                     }
                 }
+            } else {
+                # Azione manuale ancora in sospeso (es. MCPR da completare): la
+                # configurazione NON e' completata; il pannello continua a
+                # mostrare l'azione da fare e il checkpoint resta fermo.
+                $Global:PannelloStatus.FaseCorrente = "Azione richiesta: completa il tool e riavvia"
+                $Global:PannelloStatus.Dettaglio = "Azione richiesta in sospeso: $($azioniPendenti -join ', ')"
             }
         }
 
@@ -1871,7 +1880,7 @@ function Update-PannelloStatus {
             }
             if ($Stato) { $Global:PannelloStatus.Tasks[$TaskId].Stato = $Stato }
             if ($Dettaglio) { $Global:PannelloStatus.Tasks[$TaskId].Dettaglio = $Dettaglio }
-            if ($Stato -in @('running', 'error', 'done')) { try { Update-GitHubLiveLog } catch {} }
+            if ($Stato -in @('running', 'error', 'done', 'azione')) { try { Update-GitHubLiveLog } catch {} }
         }
 
         # Aggiorna il titolo della finestra console con percentuale e fase
@@ -3147,6 +3156,9 @@ function Open-PannelloOperatore {
         .task-item.error { background: rgba(69, 10, 10, 0.45); border-color: var(--err-border); }
         .task-item.error .task-icon { color: #f87171; }
         .badge-error { background: #dc2626; color: #fff; }
+        .task-item.azione { background: rgba(69, 26, 3, 0.5); border-color: #f59e0b; }
+        .task-item.azione .task-icon { color: #fbbf24; }
+        .badge-azione { background: #f59e0b; color: #451a03; font-weight: 800; }
         .task-item.skipped .task-icon { color: #38bdf8; }
         .task-gruppo {
             color: #fdba74;
@@ -4704,6 +4716,7 @@ function Open-PannelloOperatore {
 
             var tasks = data.Tasks || data.tasks;
             var errori = [];
+            var azioni = [];
             var datiUsati = false;
             if (tasks) {
                 var doneCount = 0;
@@ -4719,6 +4732,7 @@ function Open-PannelloOperatore {
                     var nome = row.querySelector('.task-name').innerText.replace(/^\d+\.\s*/, '');
                     if (stato === 'running') nomeInCorso = nome;
                     if (stato === 'error') errori.push(nome + (dettaglio ? ': ' + dettaglio : ''));
+                    if (stato === 'azione') azioni.push(nome + (dettaglio ? ': ' + dettaglio : ''));
                     row.className = 'task-item ' + stato;
                     if (key === 'cyber') row.style.display = /Everyday/i.test(dettaglio) ? 'none' : '';
                     var badge = row.querySelector('.task-badge');
@@ -4726,6 +4740,7 @@ function Open-PannelloOperatore {
                     if (stato === 'done') { badgeClass = 'badge-done-task'; badgeText = 'Fatto'; }
                     else if (stato === 'running') { badgeClass = 'badge-running'; badgeText = 'In corso'; }
                     else if (stato === 'error') { badgeClass = 'badge-error'; badgeText = 'Errore'; }
+                    else if (stato === 'azione') { badgeClass = 'badge-azione'; badgeText = 'Azione richiesta'; }
                     else if (stato === 'skipped') { badgeClass = 'badge-skipped'; badgeText = (key === 'ripristino' ? 'Ottimizzato SSD' : 'Saltato'); }
                     badge.className = 'task-badge ' + badgeClass;
                     badge.innerText = badgeText;
@@ -4738,6 +4753,7 @@ function Open-PannelloOperatore {
                     if (stato === 'done' || stato === 'skipped') icon.innerHTML = '&#10003;';
                     else if (stato === 'running') icon.innerHTML = '<span class="spinner"></span>';
                     else if (stato === 'error') icon.innerHTML = '&#10007;';
+                    else if (stato === 'azione') icon.innerHTML = '&#9888;';
                     else icon.innerHTML = '&#9675;';
                     row.querySelector('.task-detail').innerText = (dettaglio && stato !== 'pending' && stato !== 'done') ? dettaglio : '';
                 }
@@ -4797,8 +4813,9 @@ function Open-PannelloOperatore {
                 else if (datiUsati) voci.push('<span class="dafare-item fatto">&#10003; Dati cliente inseriti</span>');
                 else voci.push('<span class="dafare-item">Dati cliente: in arrivo</span>');
                 if (errori.length > 0) voci.push('<span class="dafare-item attesa">&#9888; Rivedi ' + errori.length + (errori.length === 1 ? ' passaggio in errore' : ' passaggi in errore') + '</span>');
-                if (completato && errori.length === 0) voci.push('<span class="dafare-item fatto">&#10003; Tutto fatto: pronto per la consegna</span>');
-                else if (!completato && errori.length === 0 && !data.InAttesaDati) voci.push('<span class="dafare-item">&#8635; Nessuna azione manuale: il PC lavora da solo</span>');
+                if (azioni.length > 0) voci.push('<span class="dafare-item attesa">&#9888; ' + azioni.join('; ') + '</span>');
+                if (completato && errori.length === 0 && azioni.length === 0) voci.push('<span class="dafare-item fatto">&#10003; Tutto fatto: pronto per la consegna</span>');
+                else if (!completato && errori.length === 0 && azioni.length === 0 && !data.InAttesaDati) voci.push('<span class="dafare-item">&#8635; Nessuna azione manuale: il PC lavora da solo</span>');
                 daFare.innerHTML = '<span class="dafare-titolo">Da fare:</span>' + voci.join('');
             }
             aggiornaIndicatore();
@@ -10213,6 +10230,9 @@ Update-PannelloStatus -TaskId "avprova" -Stato "running" -FaseCorrente "Rimozion
     # Detection via REGISTRO (non 'winget list': becca anche i preinstallati).
     # Esclusi quelli da TENERE (card acquistata dal cliente o installati dall'operatore).
     $avInstallati  = @(Get-AntivirusInstallati | Where-Object { -not (Test-AvDaTenere $_.Nome) })
+    # $true se un tool dedicato (MCPR/NRnR) e' stato avviato e l'operatore deve
+    # finirlo a mano: il passo resta in 'azione' e il checkpoint non avanza.
+    $toolDedicatoAvviato = $false
     if ($avInstallati.Count -eq 0) {
         Write-Info "Nessun antivirus di prova trovato."
         Add-Report "Antivirus di prova" "SALTATO"
@@ -10221,13 +10241,14 @@ Update-PannelloStatus -TaskId "avprova" -Stato "running" -FaseCorrente "Rimozion
             Write-Info "Provo a rimuovere: $($av.Nome)..."
             Start-BarraAnimata "Rimuovo $($av.Nome)"
             try {
-                # 1) Disinstallatore SILENZIOSO dal registro (ARP) con timeout max 30s e supporto tasto Salta
+                # 1) Disinstallatore SILENZIOSO dal registro (ARP) con timeout max 120s e supporto tasto Salta
+                #    (McAfee e' lento: l'uninstaller standard puo' metterci minuti prima di uscire)
                 $cmdAv = if ($av.QuietUninstall) { $av.QuietUninstall } elseif ($av.Uninstall) { "$($av.Uninstall) /silent /quiet /norestart" } else { "" }
                 if ($cmdAv) {
                     try {
                         $pAv = Start-Process -FilePath "cmd.exe" -ArgumentList "/d /s /c `"$cmdAv`"" -PassThru -WindowStyle Hidden -ErrorAction SilentlyContinue
                         $tAv = 0
-                        while ($pAv -and -not $pAv.HasExited -and $tAv -lt 60) {
+                        while ($pAv -and -not $pAv.HasExited -and $tAv -lt 240) {
                             if ($Global:PannelloSync -and ($Global:PannelloSync.SkipCurrent -or $Global:PannelloSync.Saltati['avprova'])) {
                                 try { $pAv.Kill() } catch {}
                                 break
@@ -10332,8 +10353,20 @@ Update-PannelloStatus -TaskId "avprova" -Stato "running" -FaseCorrente "Rimozion
                 }
             }
         }
+
+        # McAfee o Norton resistono: il tool dedicato e' avviato ma va completato
+        # a mano (MCPR chiede un codice di verifica CAPTCHA, NRnR la scelta
+        # 'Solo rimozione') e poi serve un riavvio. Il passo NON e' completato
+        # finche' l'antivirus non e' sparito davvero.
+        $toolDedicatoAvviato = $mcafeeResta -or $nortonResta
     }
-    Update-PannelloStatus -TaskId "avprova" -Stato "done" -Dettaglio "Completato"
+    if ($toolDedicatoAvviato) {
+        $dettaglioAzione = if ($mcafeeResta -and $nortonResta) { "Azione richiesta: completa MCPR (inserisci il codice di verifica) e NRnR ('Solo rimozione'), poi riavvia il PC" } elseif ($mcafeeResta) { "Azione richiesta: completa MCPR (inserisci il codice di verifica) e riavvia il PC" } else { "Azione richiesta: completa NRnR ('Solo rimozione') e riavvia il PC" }
+        Update-PannelloStatus -TaskId "avprova" -Stato "azione" -Dettaglio $dettaglioAzione
+        $Global:AvProvaAzioneRichiesta = $true
+    } else {
+        Update-PannelloStatus -TaskId "avprova" -Stato "done" -Dettaglio "Completato"
+    }
 }
 'lingua' {
 trap {
@@ -11147,7 +11180,15 @@ try {
     }
 } catch {}
 $passo++
-Save-Fase $passo $voce.Nome
+# Azione manuale in sospeso (es. MCPR da completare): il checkpoint NON avanza
+# oltre avprova, cosi' una ripresa ricontrolla il passo; i dati cliente pero'
+# vanno comunque salvati nello stato per la ripresa.
+if ($Global:AvProvaAzioneRichiesta) {
+    $idxAvProva = [array]::IndexOf(@($Global:Passi | ForEach-Object { $_.Id }), 'avprova')
+    Save-Fase $idxAvProva "Rimozione antivirus di prova (azione richiesta)"
+} else {
+    Save-Fase $passo $voce.Nome
+}
 }
 $Global:PercentualeDaPassi = $false
 # Sicurezza: se i lavori in background fossero ancora aperti, li chiudo qui.
