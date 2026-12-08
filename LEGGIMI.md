@@ -115,7 +115,7 @@ console, nel pannello e nel riepilogo.
 | 2  | **Pulizia e ottimizzazione**: bloatware OEM, promo dal menu Start, avvio automatico, OneDrive, **privacy**, piccole comodità Windows — prima delle installazioni |
 | 3  | **Punto di ripristino** (opzionale, di default saltato per risparmiare SSD) sul sistema già pulito, prima delle installazioni. *Salta se già creato oggi* |
 | **Fase 2** | **Passi dell'operatore** (con i dati del pannello) |
-| 4  | **Rimozione antivirus di prova** (prima delle installazioni, così non le bloccano). Non tocca l'antivirus della card indicata nel pannello — per questo gira qui, dopo i dati, e non tra i preliminari. È qui che lo script aspetta i dati del cliente, se non sono ancora arrivati. *Salta se non ce ne sono* |
+| 4  | **Rimozione antivirus di prova** (prima delle installazioni, così non le bloccano). Non tocca l'antivirus della card indicata nel pannello — per questo gira qui, dopo i dati, e non tra i preliminari. È qui che lo script aspetta i dati del cliente, se non sono ancora arrivati. *Salta se non ce ne sono*. |
 | 5  | **Unieuro Everyday Digital (Priorità)**: Unieuro Secure + Cyber Protection |
 | 6  | **Office: installazione** della suite indicata nel pannello (Microsoft 365 / perpetuo → app Microsoft 365; LibreOffice; nessuna) + collegamenti sul Desktop |
 | 7  | **Nome cliente** (nome visualizzato dell'account **e** nome del PC) |
@@ -128,6 +128,8 @@ console, nel pannello e nel riepilogo.
 | 13 | **Driver**: scheda video dedicata (tool del produttore) + driver generici da Windows Update |
 | 14 | **Aggiornamenti — sempre per ultimi**: app (`winget upgrade --all`), app del **Microsoft Store**, e **Windows Update** (scaricati in background, installati a fine lavoro prima del riavvio) |
 | —  | **Report finale & Consegna**: verifica finale + diagnostica **Salute SSD (SMART)**, **Salute Batteria** (notebook) e **Licenza Windows** + **Scheda Consegna Cliente PDF** sul Desktop (unico file per il cliente; se il disco è cifrato contiene la **chiave di ripristino BitLocker** in un riquadro "Conserva questa chiave") + riavvio |
+
+**Mac**: stesso ordine a tre fasi — **Fase 1** preliminari automatici (lingua, orario, ottimizzazione, snapshot), **Fase 2** operatore (nome Mac e servizi), **Fase 3** finale automatico (Rosetta/Homebrew, app, aggiornamenti, FileVault e scheda). Il pannello Mac ha le scorciatoie `1/2/3` per le schede e la riga "Da fare". Sul Mac non c'è checkpoint di ripresa: se lo script si chiude a metà, al lancio successivo riparte dall'inizio e i passi già fatti si saltano da soli.
 
 **Profili app** (browser incluso: Chrome, o Opera GX per GAMING):
 - **BASE** — VLC, Adobe Reader, 7-Zip, WhatsApp, Spotify, Zoom, AnyDesk
