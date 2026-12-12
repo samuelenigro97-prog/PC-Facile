@@ -3680,6 +3680,7 @@ function Open-PannelloOperatore {
 
                 <div class="cred-step-box evidenza">
                     <div class="cred-step-title"><span class="step-badge">3</span> Credenziali proposte</div>
+                    <label class="svc-item" style="display:block; margin-bottom: 10px;"><input type="checkbox" id="chkCreaAccount" onchange="cambiaCreaAccount()"> <span>Crea account Microsoft / Outlook per questo cliente (solo se venduto pacchetto Office)</span></label>
                     <div class="campi-2" style="margin-bottom: 0;">
                         <div>
                             <label class="cred-label" for="inEmail">Email</label>
@@ -3705,7 +3706,7 @@ function Open-PannelloOperatore {
                     <div class="campi-2" style="margin-bottom: 10px;">
                         <div>
                             <label class="cred-label" for="selOffice">Office</label>
-                            <select id="selOffice" class="cred-input">
+                            <select id="selOffice" class="cred-input" onchange="cambiaOffice()">
                                 <option value="no" selected>Nessuna card Office</option>
                                 <option value="m365">Card Microsoft 365 (abbonamento)</option>
                                 <option value="perpetuo">Card Office 2024/2021 (perpetuo)</option>
@@ -4239,6 +4240,10 @@ function Open-PannelloOperatore {
             if (currentModalita === 'POSTVENDITA' && el('selOffice')) {
                 el('selOffice').value = 'no';
             }
+            if (currentModalita === 'POSTVENDITA' && el('chkCreaAccount')) {
+                el('chkCreaAccount').checked = false;
+                cambiaCreaAccount();
+            }
         }
 
         function setDomain(dom, provName, btn) {
@@ -4331,6 +4336,37 @@ function Open-PannelloOperatore {
             }
         }
 
+        function creaAccountAttivo() { var c = el('chkCreaAccount'); return !!(c && c.checked); }
+
+        // Spunta "Crea account": accesa = l'operatore crea davvero l'account
+        // Microsoft/Outlook del cliente (di solito perche' e' stata venduta una
+        // card Office). Spenta = niente account: i campi restano vuoti e
+        // disattivati, e la scheda di consegna non stampa credenziali inventate.
+        function cambiaCreaAccount() {
+            var on = creaAccountAttivo();
+            var em = el('inEmail'), ps = el('inPass');
+            if (em) em.disabled = !on;
+            if (ps) ps.disabled = !on;
+            if (!on) {
+                if (em) em.value = '';
+                if (ps) ps.value = '';
+            } else if (!val('inEmail') && !val('inPass')) {
+                aggiornaCred();
+            }
+        }
+
+        // La card Office ha bisogno dell'account Microsoft per il riscatto:
+        // sceglierla accende la spunta, toglierla la spegne (l'operatore puo'
+        // comunque cambiarla a mano dopo).
+        function cambiaOffice() {
+            if (currentModalita === 'POSTVENDITA') return;
+            var v = el('selOffice') ? el('selOffice').value : 'no';
+            var chk = el('chkCreaAccount');
+            if (!chk) return;
+            var deve = (v === 'm365' || v === 'perpetuo');
+            if (chk.checked !== deve) { chk.checked = deve; cambiaCreaAccount(); }
+        }
+
         function aggiornaCred() {
             var es = el('esitoInvio');
             if (es && es.className.indexOf('errore') !== -1) es.className = 'esito';
@@ -4343,6 +4379,9 @@ function Open-PannelloOperatore {
                 el('inPass').value = '';
                 return;
             }
+            // Senza la spunta "Crea account" non si compilano email/password in
+            // automatico: l'account non esiste e non va inventato.
+            if (!creaAccountAttivo()) return;
             if (!cognome && !nome) {
                 if (!manualEdit) {
                     el('inEmail').value = 'utente@' + currentDomain;
@@ -4434,11 +4473,13 @@ function Open-PannelloOperatore {
             var isClt = isCltNome(cognome, nome);
             var haMailSecure = Boolean(passSecure && email && email.indexOf('@') > 0);
             var nomeCliente = (cognome + ' ' + nome).trim() || 'clt clt';
-            var emailEffettiva = (isClt && !haMailSecure) ? '' : (email || ('utente@' + currentDomain));
-            var passEffettiva = isClt ? '' : (pass || 'Utente123!');
+            var creaAccount = creaAccountAttivo();
+            var emailEffettiva = (isClt && !haMailSecure) ? '' : (email ? email : (creaAccount ? ('utente@' + currentDomain) : ''));
+            var passEffettiva = (isClt || !creaAccount) ? '' : (pass || 'Utente123!');
             if (email && email.indexOf('@') < 1 && (!isClt || haMailSecure)) { segnaErrore('inEmail'); mostraEsito('Email non valida.', 'errore'); return null; }
             return {
                 Conferma: true,
+                CreaAccount: creaAccount,
                 Modalita: currentModalita,
                 Email: emailEffettiva,
                 Password: passEffettiva,
@@ -4821,6 +4862,10 @@ function Open-PannelloOperatore {
             aggiornaIndicatore();
         }
 
+        // Se la scheda riapre con credenziali gia' salvate (ripresa sessione),
+        // la spunta "Crea account" parte attiva; altrimenti resta spenta.
+        if (val('inEmail') || val('inPass')) { var _c = el('chkCreaAccount'); if (_c) _c.checked = true; }
+        cambiaCreaAccount();
         if (!val('inEmail') && !val('inPass')) { aggiornaCred(); }
 
     </script>
@@ -4901,6 +4946,21 @@ function Set-DatiCliente {
             $Global:credMsAccount = [string]$Dati.Email
             $script:credMsAccount = [string]$Dati.Email
         }
+        # Account Microsoft: si crea SOLO se l'operatore l'ha spuntato nel
+        # pannello (di solito perche' e' stata venduta una card Office).
+        # Pannelli vecchi / dati di test non mandano il campo: allora vale la
+        # regola di prima, cioe' card Office venduta = account da creare.
+        $Global:CreaAccountMicrosoft = if ($null -ne $Dati.CreaAccount) { [bool]$Dati.CreaAccount } else { [bool]($Dati.Servizi.Office -or ($Dati.Servizi.OfficeTipo -in @('m365', 'perpetuo'))) }
+        if (-not $Global:CreaAccountMicrosoft) {
+            # Senza account da creare non esistono credenziali: azzero quelle
+            # arrivate (o riprese da una sessione vecchia). L'email reale
+            # incollata per Unieuro Secure resta: serve per i riscatti, ma la
+            # scheda non la stampa come nuovo account.
+            $Global:credMsPassword = ""; $script:credMsPassword = ""
+            if (-not $Global:credSecurePassword) {
+                $Global:credMsAccount = ""; $script:credMsAccount = ""
+            }
+        }
         if ($Dati.Modalita -and ([string]$Dati.Modalita).ToUpper() -eq 'POSTVENDITA') {
             $Global:ModalitaPostVendita = $true
             $Global:SceltaOffice = '5'
@@ -4978,7 +5038,7 @@ function Get-CredenzialiSalvatePannello {
 # Dati del cliente per la modalita' -Test (CI): esercitano tutti i passi.
 function Get-DatiClienteTest {
     return [pscustomobject]@{
-        Conferma = $true; Cliente = 'Rossi Mario'; Nome = 'Mario'; Cognome = 'Rossi'
+        Conferma = $true; CreaAccount = $true; Cliente = 'Rossi Mario'; Nome = 'Mario'; Cognome = 'Rossi'
         Email = 'rossimario@outlook.it'; Password = 'Mario123!'; Provider = 'Microsoft'
         Telefono = '3331234567'; ProfiloApp = 'BASE'
         Servizi = [pscustomobject]@{ Proton = $false; Office = $true; OfficeTipo = 'm365'; McAfee = $false; Norton = $false; Cyber = $true }
@@ -5000,9 +5060,13 @@ function Read-DatiClienteConsole {
     $cliente = ("$cognome $nome").Trim()
     if (-not $cliente) { $cliente = "Utente" }
     $baseEmailPass = if ($nome -and $cognome) { "$nome $cognome" } elseif ($nome) { $nome } elseif ($cognome) { $cognome } else { "Utente" }
+    # In console non c'e' la spunta del pannello: l'account Microsoft si crea
+    # solo se e' stata venduta una card Office (1 = Microsoft 365, 2 = perpetuo).
+    # Senza card, niente email/password inventate per la scheda di consegna.
+    $creaAcc = ($off -match '^[12]$')
     $dati = [pscustomobject]@{
-        Conferma = $true; Cliente = $cliente; Nome = $nome; Cognome = $cognome
-        Email = (New-EmailCliente -Base $baseEmailPass -Dominio 'outlook.it'); Password = (New-PasswordCliente -Base (if ($nome) { $nome } else { $baseEmailPass })); Provider = 'Microsoft'
+        Conferma = $true; CreaAccount = $creaAcc; Cliente = $cliente; Nome = $nome; Cognome = $cognome
+        Email = if ($creaAcc) { (New-EmailCliente -Base $baseEmailPass -Dominio 'outlook.it') } else { "" }; Password = if ($creaAcc) { (New-PasswordCliente -Base (if ($nome) { $nome } else { $baseEmailPass })) } else { "" }; Provider = 'Microsoft'
         Telefono = $tel; ProfiloApp = 'BASE'
         Servizi = [pscustomobject]@{
             Everyday = $true
@@ -5013,7 +5077,7 @@ function Read-DatiClienteConsole {
         }
     }
     [void](Set-DatiCliente $dati)
-    Write-OK "Dati cliente impostati da console: $cliente ($($dati.Email))."
+    Write-OK "Dati cliente impostati da console: $cliente $(if ($dati.Email) { "($($dati.Email))" } else { "(senza account Microsoft)" })."
     return $true
 }
 
@@ -6699,6 +6763,10 @@ function Save-SchedaConsegna {
 # Microsoft e scritte nel riepilogo. Init qui cosi' esistono anche se quel
 # passo viene saltato (restano vuote nel file).
 $credMsAccount = ""; $credMsPassword = ""; $credAltro = ""
+# L'account Microsoft/Outlook si crea SOLO se l'operatore l'ha spuntato nel
+# pannello (di solito perche' e' stata venduta una card Office). Senza spunta
+# le credenziali non esistono e non vanno mai inventate per la scheda.
+$Global:CreaAccountMicrosoft = $false
 # Provider account scelto (Microsoft/Google/Proton/Outlook) + dominio email: li
 # ricordo nel checkpoint, cosi' su una ripresa il riepilogo mostra il provider
 # GIUSTO (es. Proton) e non ripiega su Microsoft/outlook.it.
@@ -10824,8 +10892,8 @@ trap {
 
 Write-Titolo "Account / Email cliente"
 
-if ($Global:IsCltMode -or $Global:SkipAccountPrompt) {
-    Write-Info "Nessuna email cliente richiesta (modalita' clt / dati saltati): salto la creazione dell'account."
+if ($Global:IsCltMode -or $Global:SkipAccountPrompt -or -not $Global:CreaAccountMicrosoft) {
+    Write-Info "Nessun account Microsoft da creare (nessun pacchetto Office / spunta non attiva): salto la creazione dell'account."
     Add-Report "Account email" "SALTATO"
 } else {
     if ($Global:credMsAccount) { $credMsAccount = $Global:credMsAccount }
@@ -11283,7 +11351,8 @@ if ($RunReale) {
 
     # Le credenziali del nuovo account le ha GENERATE lo script allo step Account
     # Microsoft ($credMsAccount / $credMsPassword). Se quel passo e' stato saltato
-    # restano vuote. Niente domande all'operatore, niente password dal browser.
+    # (o la spunta "Crea account" non era attiva) restano vuote. Niente domande
+    # all'operatore, niente password dal browser.
     #
     # Leggi se l'operatore ha salvato/aggiornato credenziali dal pannello Edge
     Get-CredenzialiSalvatePannello | Out-Null
@@ -11315,6 +11384,12 @@ if ($RunReale) {
     if ($Global:IsCltMode) {
         $credMsAccount = ""
         $credMsPassword = ""
+    } elseif (-not $Global:CreaAccountMicrosoft) {
+        # Nessun account Microsoft creato in questa sessione (nessun pacchetto
+        # Office venduto / spunta non attiva): le credenziali non esistono,
+        # non inventarle per la scheda di consegna.
+        $credMsAccount = ""
+        $credMsPassword = ""
     } else {
         # Se dal pannello sono arrivate credenziali, hanno la precedenza assoluta
         if ($Global:credMsAccount) {
@@ -11334,7 +11409,8 @@ if ($RunReale) {
             $provNome = $Global:credProvider
         }
 
-        # RETE DI SICUREZZA sulla PASSWORD: nel file non deve MAI mancare (salvo modalita' clt).
+        # RETE DI SICUREZZA sulla PASSWORD: nel file non deve MAI mancare (salvo
+        # modalita' clt o spunta "Crea account" non attiva).
         if (-not $credMsPassword) {
             $basePass = if ($basePassRete -and $basePassRete.ToUpper() -ne "OEM") { $basePassRete } else { "Utente" }
             $credMsPassword = New-PasswordCliente -Base $basePass
@@ -11537,19 +11613,30 @@ if ($RunReale) {
                 "<tr><td style='font-weight: 600;'>Password Unieuro Secure:</td><td><code style='font-size: 14px; font-weight: bold; background: #ffedd5; color: #c2410c; padding: 2px 8px; border-radius: 4px;'>$([System.Net.WebUtility]::HtmlEncode($Global:credSecurePassword))</code> <em style='color: #64748b; font-size: 11px; margin-left: 8px;'>(dalla mail Unieuro Secure)</em></td></tr>"
             } else { "" }
             $credBox = ""
-            if (((-not $isClt) -and ($credMsAccount -or $credMsPassword)) -or $Global:credSecurePassword) {
+            if (((-not $isClt) -and ($credMsAccount -or $credMsPassword)) -or $Global:credSecurePassword -or $avRighe) {
+                $rigaEmail = if ((-not $isClt) -and $credMsAccount) {
+                    "<tr><td style='width: 32%; font-weight: 600;'>Email / Utente:</td><td><strong style='font-size: 14px; color: #00122B;'>$credMsAccount</strong></td></tr>"
+                } else { "" }
                 $rigaPassIniziale = if ((-not $isClt) -and $credMsPassword) {
                     "<tr><td style='font-weight: 600;'>Password iniziale:</td><td><code style='font-size: 14px; font-weight: bold; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px;'>$credMsPassword</code> <em style='color: #64748b; font-size: 11px; margin-left: 8px;'>(da personalizzare al primo accesso)</em></td></tr>"
                 } else { "" }
+                # Servizi inclusi VERI: Office / Microsoft 365 solo se e' stata
+                # venduta una card Office (altrimenti la scheda mentirebbe al cliente).
+                $serviziNomi = @("Windows 11")
+                if ($Global:SceltaOffice -eq '1' -or $Global:SceltaOffice -eq '2') { $serviziNomi += "Office / Microsoft 365" }
+                elseif ($Global:SceltaOffice -eq '4') { $serviziNomi += "LibreOffice" }
+                $serviziNomi += "Antivirus"
+                $serviziInclusi = ($serviziNomi -join ", ") + $(if ($av.Count -gt 0) { " &bull; Card PIN annotato" } else { "" })
+                $titoloCred = if ($credMsAccount -or $credMsPassword) { "Credenziali di Primo Accesso &bull; $provNome" } elseif ($Global:credSecurePassword) { "Credenziali di Primo Accesso" } else { "Servizi attivati" }
                 $credBox = @"
             <div class='card card-cred'>
-                <h3>&#128273; Credenziali di Primo Accesso &bull; $provNome</h3>
+                <h3>&#128273; $titoloCred</h3>
                 <table class='info-table'>
-                    <tr><td style='width: 32%; font-weight: 600;'>Email / Utente:</td><td><strong style='font-size: 14px; color: #00122B;'>$credMsAccount</strong></td></tr>
+                    $rigaEmail
                     $rigaPassIniziale
                     $rigaPassSecure
                     <tr><td style='font-weight: 600;'>Account Windows:</td><td><code>$clienteDisplay</code></td></tr>
-                    <tr><td style='font-weight: 600;'>Servizi inclusi:</td><td>Windows 11, Office / Microsoft 365, Antivirus &bull; Card PIN annotato</td></tr>
+                    <tr><td style='font-weight: 600;'>Servizi inclusi:</td><td>$serviziInclusi</td></tr>
                     $avRighe
                 </table>
             </div>
