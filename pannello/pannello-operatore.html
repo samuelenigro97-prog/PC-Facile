@@ -1001,6 +1001,7 @@
 
                 <div class="cred-step-box evidenza">
                     <div class="cred-step-title"><span class="step-badge">3</span> Credenziali proposte</div>
+                    <label class="svc-item" style="display:block; margin-bottom: 10px;"><input type="checkbox" id="chkCreaAccount" onchange="cambiaCreaAccount()"> <span>Crea account Microsoft / Outlook per questo cliente (solo se venduto pacchetto Office)</span></label>
                     <div class="campi-2" style="margin-bottom: 0;">
                         <div>
                             <label class="cred-label" for="inEmail">Email</label>
@@ -1026,7 +1027,7 @@
                     <div class="campi-2" style="margin-bottom: 10px;">
                         <div>
                             <label class="cred-label" for="selOffice">Office</label>
-                            <select id="selOffice" class="cred-input">
+                            <select id="selOffice" class="cred-input" onchange="cambiaOffice()">
                                 <option value="no" selected>Nessuna card Office</option>
                                 <option value="m365">Card Microsoft 365 (abbonamento)</option>
                                 <option value="perpetuo">Card Office 2024/2021 (perpetuo)</option>
@@ -1560,6 +1561,10 @@
             if (currentModalita === 'POSTVENDITA' && el('selOffice')) {
                 el('selOffice').value = 'no';
             }
+            if (currentModalita === 'POSTVENDITA' && el('chkCreaAccount')) {
+                el('chkCreaAccount').checked = false;
+                cambiaCreaAccount();
+            }
         }
 
         function setDomain(dom, provName, btn) {
@@ -1652,6 +1657,37 @@
             }
         }
 
+        function creaAccountAttivo() { var c = el('chkCreaAccount'); return !!(c && c.checked); }
+
+        // Spunta "Crea account": accesa = l'operatore crea davvero l'account
+        // Microsoft/Outlook del cliente (di solito perche' e' stata venduta una
+        // card Office). Spenta = niente account: i campi restano vuoti e
+        // disattivati, e la scheda di consegna non stampa credenziali inventate.
+        function cambiaCreaAccount() {
+            var on = creaAccountAttivo();
+            var em = el('inEmail'), ps = el('inPass');
+            if (em) em.disabled = !on;
+            if (ps) ps.disabled = !on;
+            if (!on) {
+                if (em) em.value = '';
+                if (ps) ps.value = '';
+            } else if (!val('inEmail') && !val('inPass')) {
+                aggiornaCred();
+            }
+        }
+
+        // La card Office ha bisogno dell'account Microsoft per il riscatto:
+        // sceglierla accende la spunta, toglierla la spegne (l'operatore puo'
+        // comunque cambiarla a mano dopo).
+        function cambiaOffice() {
+            if (currentModalita === 'POSTVENDITA') return;
+            var v = el('selOffice') ? el('selOffice').value : 'no';
+            var chk = el('chkCreaAccount');
+            if (!chk) return;
+            var deve = (v === 'm365' || v === 'perpetuo');
+            if (chk.checked !== deve) { chk.checked = deve; cambiaCreaAccount(); }
+        }
+
         function aggiornaCred() {
             var es = el('esitoInvio');
             if (es && es.className.indexOf('errore') !== -1) es.className = 'esito';
@@ -1664,6 +1700,9 @@
                 el('inPass').value = '';
                 return;
             }
+            // Senza la spunta "Crea account" non si compilano email/password in
+            // automatico: l'account non esiste e non va inventato.
+            if (!creaAccountAttivo()) return;
             if (!cognome && !nome) {
                 if (!manualEdit) {
                     el('inEmail').value = 'utente@' + currentDomain;
@@ -1755,11 +1794,13 @@
             var isClt = isCltNome(cognome, nome);
             var haMailSecure = Boolean(passSecure && email && email.indexOf('@') > 0);
             var nomeCliente = (cognome + ' ' + nome).trim() || 'clt clt';
-            var emailEffettiva = (isClt && !haMailSecure) ? '' : (email || ('utente@' + currentDomain));
-            var passEffettiva = isClt ? '' : (pass || 'Utente123!');
+            var creaAccount = creaAccountAttivo();
+            var emailEffettiva = (isClt && !haMailSecure) ? '' : (email ? email : (creaAccount ? ('utente@' + currentDomain) : ''));
+            var passEffettiva = (isClt || !creaAccount) ? '' : (pass || 'Utente123!');
             if (email && email.indexOf('@') < 1 && (!isClt || haMailSecure)) { segnaErrore('inEmail'); mostraEsito('Email non valida.', 'errore'); return null; }
             return {
                 Conferma: true,
+                CreaAccount: creaAccount,
                 Modalita: currentModalita,
                 Email: emailEffettiva,
                 Password: passEffettiva,
@@ -2142,6 +2183,10 @@
             aggiornaIndicatore();
         }
 
+        // Se la scheda riapre con credenziali gia' salvate (ripresa sessione),
+        // la spunta "Crea account" parte attiva; altrimenti resta spenta.
+        if (val('inEmail') || val('inPass')) { var _c = el('chkCreaAccount'); if (_c) _c.checked = true; }
+        cambiaCreaAccount();
         if (!val('inEmail') && !val('inPass')) { aggiornaCred(); }
 
     </script>

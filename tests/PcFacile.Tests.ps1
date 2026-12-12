@@ -402,7 +402,7 @@ Describe 'Update-PannelloStatus' {
 
 Describe 'Dati cliente: un solo canale (server locale del pannello)' {
     BeforeEach {
-        foreach ($v in 'PannelloSync', 'DatiCliente', 'DatiClienteRicevuti', 'nomeCliente', 'credMsAccount', 'credMsPassword', 'serviziSelezionati', 'SceltaOffice', 'ProfiloAppCliente') {
+        foreach ($v in 'PannelloSync', 'DatiCliente', 'DatiClienteRicevuti', 'nomeCliente', 'credMsAccount', 'credMsPassword', 'serviziSelezionati', 'SceltaOffice', 'ProfiloAppCliente', 'CreaAccountMicrosoft', 'credSecurePassword') {
             Remove-Variable -Name $v -Scope Global -ErrorAction SilentlyContinue
         }
     }
@@ -439,6 +439,31 @@ Describe 'Dati cliente: un solo canale (server locale del pannello)' {
         $Global:SceltaOffice | Should -Be '5'
         Set-DatiCliente ([pscustomobject]@{ Conferma = $true; Cliente = 'A B'; Servizi = [pscustomobject]@{ OfficeTipo = 'libreoffice' } }) | Should -BeTrue
         $Global:SceltaOffice | Should -Be '4'
+    }
+    It 'Set-DatiCliente con CreaAccount=false azzera le credenziali (niente account inventato)' {
+        $d = [pscustomobject]@{ Conferma = $true; CreaAccount = $false; Cliente = 'Petriliggieri Giorgio'; Nome = 'Giorgio'; Cognome = 'Petriliggieri'; Email = 'petriliggierigiorgio@outlook.it'; Password = 'Giorgio123!'; Provider = 'Microsoft'
+            Servizi = [pscustomobject]@{ Office = $false; OfficeTipo = 'no'; McAfee = $false; Norton = $false; Cyber = $false } }
+        Set-DatiCliente $d | Should -BeTrue
+        $Global:CreaAccountMicrosoft | Should -BeFalse
+        $Global:credMsAccount | Should -Be ''
+        $Global:credMsPassword | Should -Be ''
+        $Global:SceltaOffice | Should -Be '5'
+    }
+    It 'Set-DatiCliente senza CreaAccount: card Office venduta = account da creare (compatibilita'' pannelli vecchi)' {
+        $d = [pscustomobject]@{ Conferma = $true; Cliente = 'Rossi Mario'; Nome = 'Mario'; Cognome = 'Rossi'; Email = 'rossimario@outlook.it'; Password = 'Mario123!'; Provider = 'Microsoft'
+            Servizi = [pscustomobject]@{ Office = $true; OfficeTipo = 'm365' } }
+        Set-DatiCliente $d | Should -BeTrue
+        $Global:CreaAccountMicrosoft | Should -BeTrue
+        $Global:credMsAccount | Should -Be 'rossimario@outlook.it'
+        $Global:credMsPassword | Should -Be 'Mario123!'
+    }
+    It 'Set-DatiCliente con CreaAccount=false ma mail Secure reale: l''email resta per i riscatti, la password si azzera' {
+        $d = [pscustomobject]@{ Conferma = $true; CreaAccount = $false; Cliente = 'Rossi Mario'; Nome = 'Mario'; Cognome = 'Rossi'; Email = 'rossimario@outlook.it'; Password = 'Mario123!'; PasswordSecure = 'N/qrWZ35'; Provider = 'Microsoft'
+            Servizi = [pscustomobject]@{ Office = $false; OfficeTipo = 'no' } }
+        Set-DatiCliente $d | Should -BeTrue
+        $Global:CreaAccountMicrosoft | Should -BeFalse
+        $Global:credMsAccount | Should -Be 'rossimario@outlook.it'
+        $Global:credMsPassword | Should -Be ''
     }
     It 'Wait-DatiCliente in modalita test usa i dati di prova e non si ferma' {
         $Global:Test = $true
@@ -981,6 +1006,15 @@ Describe 'Pannello operatore: copie allineate e sorgente ASCII' {
         $html | Should -Match "SERVER = 'http://127\.0\.0\.1:8899'"
         $html | Should -Match 'id="selOffice"'
         $html | Should -Match 'id="selProfilo"'
+    }
+
+    It 'la spunta Crea account esiste (spenta di default) e blocca l''auto-compilazione delle credenziali' {
+        $html = Get-Content -Raw -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'pannello/pannello-operatore.html')
+        $html | Should -Match 'id="chkCreaAccount"'
+        $html | Should -Not -Match 'id="chkCreaAccount"[^>]*checked'
+        $html | Should -Match 'if \(!creaAccountAttivo\(\)\) return;'
+        $html | Should -Match 'CreaAccount: creaAccount'
+        $html | Should -Match 'onchange="cambiaOffice\(\)"'
     }
 }
 

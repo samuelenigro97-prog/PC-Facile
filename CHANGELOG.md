@@ -63,6 +63,9 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
   rimosso nello step di pulizia iniziale (via winget e via registro), invece
   di restare installato e fallire ad ogni aggiornamento.
 
+### Corretto — la scheda inventava le credenziali Outlook senza Office venduto
+- La scheda di consegna generava in automatico email Outlook (`cognomenome@outlook.it`) e password (`Nome123!`) appena si scriveva il nome del cliente, anche senza pacchetto Office venduto — e lo script non crea nessun account Microsoft, quindi il cliente provava a entrare con credenziali inesistenti. Ora c'è la spunta "Crea account Microsoft / Outlook" nel pannello (spenta di default; si accende da sola scegliendo una card Office): senza spunta, niente auto-compilazione e niente credenziali in scheda. La riga "Servizi inclusi" ora elenca solo ciò che è stato venduto (Office / Microsoft 365 solo con card, LibreOffice solo se scelto).
+
 ### Modificato — solo PDF sul Desktop
 - A fine lavoro sul Desktop del cliente resta **solo** `Scheda-Consegna-Cliente.pdf`.
   L'HTML si genera in `C:\ProgramData\PCFacile\consegna`, Edge headless (profilo
