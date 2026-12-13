@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.9 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.10 (2026-12-13)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -1480,6 +1480,55 @@ function Set-PreventSleep {
             powercfg /setactive SCHEME_CURRENT 2>$null | Out-Null
         }
     } catch {}
+}
+
+function Set-VolumeELuminositaMax {
+    param([switch]$SenzaReport)
+    if ($Test -or $Global:Test -or $env:PESTER_TEST) {
+        if (-not $SenzaReport) { Add-Report "Luminosita' e volume al 100%" "OK" }
+        return
+    }
+    try {
+        @(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods -ErrorAction SilentlyContinue) | ForEach-Object {
+            Invoke-CimMethod -InputObject $_ -MethodName WmiSetBrightness -Arguments @{ Timeout = [uint32]1; Brightness = [byte]100 } -ErrorAction SilentlyContinue | Out-Null
+        }
+        powercfg /setacvalueindex SCHEME_CURRENT 7516b95f-f776-4464-8c53-06167f40cc99 aded5e82-b909-4619-9949-f5d71dac0bcb 100 2>$null | Out-Null
+        powercfg /setdcvalueindex SCHEME_CURRENT 7516b95f-f776-4464-8c53-06167f40cc99 aded5e82-b909-4619-9949-f5d71dac0bcb 100 2>$null | Out-Null
+        powercfg /setactive SCHEME_CURRENT 2>$null | Out-Null
+    } catch {}
+    try {
+        if (-not ([System.Management.Automation.PSTypeName]'Win32.PcAudioMax').Type) {
+            Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+namespace Win32 {
+    [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioEndpointVolume {
+        int r0(); int r1(); int r2(); int r3();
+        int SetMasterVolumeLevelScalar(float fLevel, Guid pguidEventContext);
+        int r5(); int GetMasterVolumeLevelScalar(out float pfLevel);
+        int r7(); int r8(); int r9(); int r10();
+        int SetMute([MarshalAs(UnmanagedType.Bool)] bool bMute, Guid pguidEventContext);
+    }
+    [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDevice { int Activate(ref Guid id, int clsCtx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDeviceEnumerator { int e0(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice ep); }
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumeratorComObject {}
+    public static class PcAudioMax {
+        public static void SetMax() {
+            var en = (IMMDeviceEnumerator)(new MMDeviceEnumeratorComObject());
+            IMMDevice dev; en.GetDefaultAudioEndpoint(0, 1, out dev);
+            Guid iid = typeof(IAudioEndpointVolume).GUID; object o; dev.Activate(ref iid, 23, IntPtr.Zero, out o);
+            var v = (IAudioEndpointVolume)o; v.SetMute(false, Guid.Empty); v.SetMasterVolumeLevelScalar(1.0f, Guid.Empty);
+        }
+    }
+}
+"@ -ErrorAction SilentlyContinue
+        }
+        [Win32.PcAudioMax]::SetMax()
+    } catch {}
+    if (-not $SenzaReport) { Add-Report "Luminosita' e volume al 100%" "OK" }
 }
 
 # Disattiva schermate iniziali di benvenuto, tour, sync e widget di Edge
@@ -7023,6 +7072,7 @@ $RunReale = (-not $Test -and -not $Diagnostica)
 if ($RunReale) {
     try { Enable-SilentElevation } catch {}
     try { Set-PreventSleep $true } catch {}
+    try { Set-VolumeELuminositaMax } catch {}
     if ($Global:ModalitaPostVendita) {
         try {
             & net.exe accounts /maxpwage:unlimited 2>$null | Out-Null
@@ -11123,6 +11173,7 @@ switch ($gpuDed) {
     $vuoiDriver = "S"
 if ($vuoiDriver -match "^[Ss]") {
     $resDrv = Install-WindowsUpdateDrivers -TimeoutSec 360 -Test:$Test
+    try { Set-VolumeELuminositaMax -SenzaReport } catch {}
 } else {
     Write-Info "Installazione driver saltata."
     Add-Report "Driver (Windows Update)" "SALTATO"
