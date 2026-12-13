@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.10 (2026-12-13)"
+$SCRIPT_VERSION = "13.30.11 (2026-12-13)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -3277,9 +3277,9 @@ function Open-PannelloOperatore {
             font-weight: 700;
         }
         .obbligo { color: #fca5a5; font-weight: 700; font-size: 12px; }
-        .cred-box { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+        .cred-box { display: flex; gap: 6px; align-items: stretch; flex-wrap: nowrap; }
         .cred-input {
-            flex: 1 1 180px;
+            flex: 1 1 110px;
             min-width: 0;
             width: 100%;
             min-height: 42px;
@@ -3287,7 +3287,7 @@ function Open-PannelloOperatore {
             border: 1px solid var(--border-strong);
             box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
             border-radius: var(--radius-control);
-            padding: 8px 13px;
+            padding: 8px 11px;
             font-size: 15px;
             color: #fff;
             transition: border-color 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-spring);
@@ -3306,29 +3306,17 @@ function Open-PannelloOperatore {
             font-weight: 700;
             color: #7dd3fc;
         }
-        .dom-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-        .dom-btn {
-            min-height: 42px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-strong);
-            color: var(--text-secondary);
-            font-size: 14px;
-            font-weight: 700;
-            padding: 8px 12px;
-            border-radius: var(--radius-control);
+        .dom-select {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 142px;
+            padding: 8px 28px 8px 10px;
             cursor: pointer;
-            transition: all 0.2s var(--ease-spring);
+            color: #fed7aa;
         }
-        .dom-btn:hover { border-color: var(--u-orange); color: #fff; background: var(--bg-interactive); }
-        .dom-btn:active { transform: scale(0.985); }
-        .dom-btn[aria-pressed="true"] {
-            background: var(--u-orange);
-            border-color: var(--u-orange-hover);
-            color: #050a14;
-            font-weight: 800;
-            box-shadow: 0 4px 14px rgba(238, 114, 3, 0.3);
-        }
+        .dom-select:disabled { opacity: 0.55; cursor: not-allowed; }
         .btn-sec {
+            flex: 0 0 auto;
             min-height: 42px;
             background: var(--bg-interactive);
             border: 1px solid var(--border-strong);
@@ -3573,6 +3561,9 @@ function Open-PannelloOperatore {
         .toast.errore { background: #b91c1c; border-color: #f87171; }
         .toast.avviso { background: #b45309; border-color: #fbbf24; }
 
+        @media (max-width: 1060px) {
+            .campi-cred { grid-template-columns: 1fr; }
+        }
         @media (max-width: 860px) {
             body { padding: 10px 12px 24px; }
             .campi-2, .step-tool-list, .links-grid { grid-template-columns: 1fr; }
@@ -3584,6 +3575,10 @@ function Open-PannelloOperatore {
             .tab-btn { font-size: 12.5px; padding: 6px 8px; }
             .tab-lungo { display: none; }
             .card { padding: 14px; }
+        }
+        @media (max-width: 520px) {
+            .cred-box { flex-wrap: wrap; }
+            .dom-select { flex: 1 1 130px; }
         }
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }
@@ -3715,27 +3710,34 @@ function Open-PannelloOperatore {
                     <div id="esitoInvio" class="esito" role="status" aria-live="polite"></div>
                 </div>
 
-                <div class="cred-step-box">
-                    <div class="cred-step-title"><span class="step-badge">2</span> Tipo di email</div>
-                    <div class="dom-selector">
-                        <button type="button" class="dom-btn" aria-pressed="true" onclick="setDomain('outlook.it', 'Microsoft', this)">@outlook.it (consigliato)</button>
-                        <button type="button" class="dom-btn" aria-pressed="false" onclick="setDomain('gmail.com', 'Google', this)">@gmail.com</button>
-                        <button type="button" class="dom-btn" aria-pressed="false" onclick="setDomain('libero.it', 'Libero', this)">@libero.it</button>
-                        <button type="button" class="dom-btn" aria-pressed="false" onclick="setDomain('proton.me', 'Proton', this)">@proton.me</button>
-                        <button type="button" class="dom-btn" aria-pressed="false" onclick="setDomain('hotmail.com', 'Hotmail', this)">@hotmail.com</button>
-                        <button type="button" class="dom-btn" aria-pressed="false" onclick="setDomain('icloud.com', 'iCloud', this)">@icloud.com</button>
-                    </div>
-                </div>
-
                 <div class="cred-step-box evidenza">
-                    <div class="cred-step-title"><span class="step-badge">3</span> Credenziali proposte</div>
+                    <div class="cred-step-title"><span class="step-badge">2</span> Credenziali proposte</div>
                     <label class="svc-item" style="display:block; margin-bottom: 10px;"><input type="checkbox" id="chkCreaAccount" onchange="cambiaCreaAccount()"> <span>Crea account Microsoft / Outlook per questo cliente (solo se venduto pacchetto Office)</span></label>
-                    <div class="campi-2" style="margin-bottom: 0;">
+                    <div class="campi-2 campi-cred" style="margin-bottom: 0;">
                         <div>
                             <label class="cred-label" for="inEmail">Email</label>
                             <div class="cred-box">
-                                <input type="text" id="inEmail" class="cred-input cred-mono" value="$hEmail" placeholder="compare dopo il nome" autocomplete="off" oninput="segnaModificato()">
-                                <button type="button" class="btn-sec" onclick="copia('inEmail', 'Email copiata')">&#128203; Copia</button>
+                                <input type="text" id="inEmail" class="cred-input cred-mono" value="$hEmail" placeholder="nomeutente" autocomplete="off" oninput="suInputEmail()">
+                                <select id="selDominio" class="cred-input cred-mono dom-select" aria-label="Dominio email" onchange="cambiaDominioSelect()">
+                                    <option value="outlook.it" data-prov="Microsoft" selected>@outlook.it</option>
+                                    <option value="outlook.com" data-prov="Microsoft">@outlook.com</option>
+                                    <option value="hotmail.com" data-prov="Hotmail">@hotmail.com</option>
+                                    <option value="hotmail.it" data-prov="Hotmail">@hotmail.it</option>
+                                    <option value="live.it" data-prov="Microsoft">@live.it</option>
+                                    <option value="gmail.com" data-prov="Google">@gmail.com</option>
+                                    <option value="icloud.com" data-prov="iCloud">@icloud.com</option>
+                                    <option value="libero.it" data-prov="Libero">@libero.it</option>
+                                    <option value="virgilio.it" data-prov="Virgilio">@virgilio.it</option>
+                                    <option value="tim.it" data-prov="TIM">@tim.it</option>
+                                    <option value="alice.it" data-prov="TIM">@alice.it</option>
+                                    <option value="yahoo.it" data-prov="Yahoo">@yahoo.it</option>
+                                    <option value="yahoo.com" data-prov="Yahoo">@yahoo.com</option>
+                                    <option value="tiscali.it" data-prov="Tiscali">@tiscali.it</option>
+                                    <option value="fastwebnet.it" data-prov="Fastweb">@fastwebnet.it</option>
+                                    <option value="proton.me" data-prov="Proton">@proton.me</option>
+                                    <option value="pec.it" data-prov="PEC">@pec.it</option>
+                                </select>
+                                <button type="button" class="btn-sec" onclick="copiaEmailCompleta()">&#128203; Copia</button>
                             </div>
                         </div>
                         <div>
@@ -3751,7 +3753,7 @@ function Open-PannelloOperatore {
                 </div>
 
                 <div class="cred-step-box">
-                    <div class="cred-step-title"><span class="step-badge">4</span> Servizi sullo scontrino</div>
+                    <div class="cred-step-title"><span class="step-badge">3</span> Servizi sullo scontrino</div>
                     <div class="campi-2" style="margin-bottom: 10px;">
                         <div>
                             <label class="cred-label" for="selOffice">Office</label>
@@ -4295,14 +4297,81 @@ function Open-PannelloOperatore {
             }
         }
 
-        function setDomain(dom, provName, btn) {
+        function impostaDominioSelect(dom) {
+            if (!dom) return;
+            var sel = el('selDominio');
+            dom = dom.toLowerCase().replace(/^@/, '').trim();
+            if (!dom) return;
+            var prov = dom;
+            if (sel) {
+                var trovato = false;
+                for (var i = 0; i < sel.options.length; i++) {
+                    if (sel.options[i].value === dom) {
+                        sel.selectedIndex = i;
+                        prov = sel.options[i].getAttribute('data-prov') || dom;
+                        trovato = true;
+                        break;
+                    }
+                }
+                if (!trovato) {
+                    var opt = document.createElement('option');
+                    opt.value = dom;
+                    opt.text = '@' + dom;
+                    opt.setAttribute('data-prov', dom);
+                    sel.add(opt);
+                    sel.value = dom;
+                }
+            }
             currentDomain = dom;
-            currentProviderName = provName || dom;
-            var btns = document.querySelectorAll('.dom-selector .dom-btn');
-            for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i] === btn ? 'true' : 'false');
+            currentProviderName = prov;
             var chkProton = el('chkSvcProton');
             if (chkProton) chkProton.checked = (dom === 'proton.me');
-            aggiornaCred();
+        }
+
+        function cambiaDominioSelect() {
+            var sel = el('selDominio');
+            if (!sel) return;
+            var opt = sel.options[sel.selectedIndex];
+            currentDomain = sel.value;
+            currentProviderName = (opt && opt.getAttribute('data-prov')) || currentDomain;
+            var chkProton = el('chkSvcProton');
+            if (chkProton) chkProton.checked = (currentDomain === 'proton.me');
+        }
+
+        function emailCompletaVal() {
+            var u = val('inEmail');
+            if (!u) return '';
+            if (u.indexOf('@') > 0) return u;
+            var d = (el('selDominio') && el('selDominio').value) ? el('selDominio').value : currentDomain;
+            return u.replace(/@+`$/, '') + '@' + d;
+        }
+
+        function normalizzaCampoEmail() {
+            var inp = el('inEmail');
+            if (!inp || !inp.value) return;
+            var idx = inp.value.indexOf('@');
+            if (idx > 0) {
+                var dom = inp.value.substring(idx + 1).trim();
+                var usr = inp.value.substring(0, idx).trim();
+                if (dom && dom.indexOf('.') > 0) {
+                    inp.value = usr;
+                    impostaDominioSelect(dom);
+                }
+            }
+        }
+
+        function suInputEmail() {
+            manualEdit = true;
+            var inp = el('inEmail');
+            if (inp && inp.value.indexOf('@') > 0 && /\.[a-zA-Z]{2,}`$/.test(inp.value.trim())) {
+                normalizzaCampoEmail();
+            }
+        }
+
+        function copiaEmailCompleta() {
+            var full = emailCompletaVal();
+            if (!full) { showToast('Campo vuoto: niente da copiare', 'avviso'); return; }
+            scriviAppunti(full, 'Email copiata: ' + full);
         }
 
         function segnaModificato() { manualEdit = true; }
@@ -4352,7 +4421,7 @@ function Open-PannelloOperatore {
         }
 
         function copiaRiepilogoCred() {
-            var email = val('inEmail'), pass = val('inPass'), tel = val('inTelefono');
+            var email = emailCompletaVal(), pass = val('inPass'), tel = val('inTelefono');
             if (!email) { showToast('Inserisci prima il cliente', 'avviso'); return; }
             var text = 'Account: ' + email + ' | Password: ' + pass + (tel ? ' | Tel: ' + tel : '') + ' (Provider: ' + currentProviderName + ')';
             scriviAppunti(text, 'Dati copiati per il ticket');
@@ -4393,9 +4462,10 @@ function Open-PannelloOperatore {
         // disattivati, e la scheda di consegna non stampa credenziali inventate.
         function cambiaCreaAccount() {
             var on = creaAccountAttivo();
-            var em = el('inEmail'), ps = el('inPass');
+            var em = el('inEmail'), ps = el('inPass'), sd = el('selDominio');
             if (em) em.disabled = !on;
             if (ps) ps.disabled = !on;
+            if (sd) sd.disabled = !on;
             if (!on) {
                 if (em) em.value = '';
                 if (ps) ps.value = '';
@@ -4433,7 +4503,7 @@ function Open-PannelloOperatore {
             if (!creaAccountAttivo()) return;
             if (!cognome && !nome) {
                 if (!manualEdit) {
-                    el('inEmail').value = 'utente@' + currentDomain;
+                    el('inEmail').value = 'utente';
                     el('inPass').value = 'Utente123!';
                 }
                 return;
@@ -4460,7 +4530,7 @@ function Open-PannelloOperatore {
                 }
             }
             if (emailPrefix.length > 20) emailPrefix = emailPrefix.substring(0, 20);
-            el('inEmail').value = emailPrefix + '@' + currentDomain;
+            el('inEmail').value = emailPrefix;
             if (passBase) {
                 var cap = passBase.charAt(0).toUpperCase() + passBase.slice(1).toLowerCase().replace(/[^a-z0-9]/g, '');
                 el('inPass').value = cap + '123!';
@@ -4480,7 +4550,12 @@ function Open-PannelloOperatore {
             if (mMail || mPass) {
                 if (mMail && el('inEmail')) {
                     manualEdit = true;
+                    if (el('chkCreaAccount') && !el('chkCreaAccount').checked) {
+                        el('chkCreaAccount').checked = true;
+                        cambiaCreaAccount();
+                    }
                     el('inEmail').value = mMail[0].trim();
+                    normalizzaCampoEmail();
                 }
                 if (mPass && el('inPassSecure')) {
                     el('inPassSecure').value = mPass[1].trim();
@@ -4513,8 +4588,9 @@ function Open-PannelloOperatore {
 
         // Costruisce i dati da inviare; null se manca qualcosa di obbligatorio.
         function datiCliente() {
+            normalizzaCampoEmail();
             var cognome = val('inCognome'), nome = val('inNome'), telefono = val('inTelefono');
-            var email = val('inEmail'), pass = val('inPass');
+            var email = emailCompletaVal(), pass = val('inPass');
             var passSecure = val('inPassSecure');
             ['inCognome', 'inNome', 'inTelefono', 'inEmail', 'inPass'].forEach(function(id) { if (el(id)) el(id).classList.remove('errore'); });
             var everyday = el('chkSvcEveryday').checked;
@@ -4913,7 +4989,7 @@ function Open-PannelloOperatore {
 
         // Se la scheda riapre con credenziali gia' salvate (ripresa sessione),
         // la spunta "Crea account" parte attiva; altrimenti resta spenta.
-        if (val('inEmail') || val('inPass')) { var _c = el('chkCreaAccount'); if (_c) _c.checked = true; }
+        if (val('inEmail') || val('inPass')) { var _c = el('chkCreaAccount'); if (_c) _c.checked = true; normalizzaCampoEmail(); }
         cambiaCreaAccount();
         if (!val('inEmail') && !val('inPass')) { aggiornaCred(); }
 
