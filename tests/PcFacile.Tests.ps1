@@ -341,7 +341,7 @@ Describe 'Open-PannelloOperatore' {
         Test-Path $testPannello | Should -BeTrue
         $content = Get-Content $testPannello -Raw
         $content | Should -Match "Pannello operatore"
-        $content | Should -Match "UNIEURO"
+        $content | Should -Match "PC Facile"
         $content | Should -Match "rossimario@outlook\.it"
         $content | Should -Match "Mario123!"
         # Provider selectors
