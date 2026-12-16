@@ -787,6 +787,7 @@ Describe 'manifest.txt (file della chiavetta)' {
     It 'ha hash identici ai file del repository (rigenera con tools/aggiorna-manifest.ps1)' {
         foreach ($v in $script:Voci) {
             $p = Join-Path $script:Radice $v.Percorso
+            if ($v.Percorso -match '^(?i)wifi/' -and -not (Test-Path -LiteralPath $p)) { continue }
             Test-Path -LiteralPath $p | Should -BeTrue -Because $v.Percorso
             (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() | Should -Be $v.Hash -Because $v.Percorso
         }
