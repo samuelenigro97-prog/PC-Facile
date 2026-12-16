@@ -1,2 +1,7 @@
 github-token.txt
 Logs/
+
+# Profili Wi-Fi reali: mai nel repo pubblico
+wifi/*.xml
+wifi/wifi.txt
+!wifi/*.esempio.xml
