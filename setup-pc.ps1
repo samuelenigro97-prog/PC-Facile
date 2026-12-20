@@ -75,7 +75,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Versione del programma (mostrata nell'header e nel riepilogo).
 # Bump ad ogni modifica cosi' capisci se la USB e' aggiornata.
-$SCRIPT_VERSION = "13.30.9 (2026-12-03)"
+$SCRIPT_VERSION = "13.30.11 (2026-12-20)"
 
 # Versione SEMPRE VISIBILE: la scrivo nella barra del titolo della finestra, che
 # resta a video in QUALSIASI schermata (a differenza dell'header, che scorre via).
@@ -5583,20 +5583,20 @@ function Install-AppDirectFallback {
         'Google.Chrome'                     = @{ Base = 'ChromeStandaloneSetup64'; Urls = @('https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi', 'https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF5-1A09E5037969%7D%26iid%3D%7B00000000-0000-0000-0000-000000000000%7D%26lang%3Dit%26browser%3D4%26usagestats%3D0%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3Dx64-stable-statsdef_1/chrome/install/ChromeStandaloneSetup64.exe') }
         'Opera.OperaGX'                     = @{ Base = 'OperaGXSetup'; Urls = @('https://net.geo.opera.com/opera_gx/stable/windows') }
         'Mozilla.Firefox'                   = @{ Base = 'Firefox_Setup'; Urls = @('https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=it') }
-        'VideoLAN.VLC'                      = @{ Base = 'vlc-win64'; Urls = @('https://download.videolan.org/pub/videolan/vlc/last/win64/vlc-3.0.21-win64.exe') }
-        'Adobe.Acrobat.Reader.64-bit'       = @{ Base = 'AcroRdrDC_it_IT'; Urls = @('https://ardownload2.adobe.com/pub/adobe/reader/win/AcrobatDC/2500120432/AcroRdrDC2500120432_it_IT.exe', 'https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322075/AcroRdrDCx642600322075_MUI.exe') }
+        'VideoLAN.VLC'                      = @{ Base = 'vlc-win64'; Urls = @('https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.exe', 'https://get.videolan.org/vlc/3.0.24/win64/vlc-3.0.24-win64.exe?direct', 'https://videolan.mirror.garr.it/mirrors/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.exe') }
+        'Adobe.Acrobat.Reader.64-bit'       = @{ Base = 'AcroRdrDC_it_IT'; Urls = @('https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322075/AcroRdrDCx642600322075_it_IT.exe', 'https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322075/AcroRdrDCx642600322075_MUI.exe') }
         'SumatraPDF.SumatraPDF'             = @{ Base = 'SumatraPDF-install'; Urls = @('https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64-install.exe', 'https://files2.sumatrapdfreader.org/software/sumatrapdf/rel/3.6.1/SumatraPDF-3.6.1-64-install.exe') }
         'Spotify.Spotify'                   = @{ Base = 'SpotifyFullSetup'; Urls = @('https://download.scdn.co/SpotifyFullSetup.exe', 'https://download.scdn.co/SpotifySetup.exe') }
-        'AIMP.AIMP'                         = @{ Base = 'aimp_setup'; Urls = @('https://aimp.ru/?do=download.file&id=3') }
-        '7zip.7zip'                         = @{ Base = '7z-x64'; Urls = @('https://www.7-zip.org/a/7z2409-x64.msi', 'https://www.7-zip.org/a/7z2408-x64.msi') }
+        'AIMP.AIMP'                         = @{ Base = 'aimp_setup'; Urls = @('https://aimp.ru/?do=download.file&id=3', 'https://aimp.ru/?do=download.file&id=4') }
+        '7zip.7zip'                         = @{ Base = '7z-x64'; Urls = @('https://www.7-zip.org/a/7z2606-x64.msi', 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi', 'https://www.7-zip.org/a/7z2600-x64.msi') }
         '9NKSQGP7F2NH'                      = @{ Base = 'WhatsAppInstaller'; Urls = @('https://get.microsoft.com/installer/download/9NKSQGP7F2NH?cid=website_cta_psi') }
-        'GIMP.GIMP'                         = @{ Base = 'gimp-setup'; Urls = @('https://download.gimp.org/gimp/v3.0/windows/gimp-3.0.8-setup.exe', 'https://download.gimp.org/gimp/v3.0/windows/gimp-3.0.6-setup.exe') }
-        'Valve.Steam'                       = @{ Base = 'SteamSetup'; Urls = @('https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe') }
+        'GIMP.GIMP'                         = @{ Base = 'gimp-setup'; Urls = @('https://download.gimp.org/gimp/v3.2/windows/gimp-3.2.8-setup.exe', 'https://download.gimp.org/gimp/v3.0/windows/gimp-3.0.8-setup.exe') }
+        'Valve.Steam'                       = @{ Base = 'SteamSetup'; Urls = @('https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe', 'https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe') }
         'EpicGames.EpicGamesLauncher'       = @{ Base = 'EpicGamesLauncherInstaller'; Urls = @('https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi') }
         'AnyDesk.AnyDesk'                   = @{ Base = 'AnyDesk'; Urls = @('https://download.anydesk.com/AnyDesk.exe') }
         'Discord.Discord'                   = @{ Base = 'DiscordSetup'; Urls = @('https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64') }
-        'Zoom.Zoom'                         = @{ Base = 'ZoomInstallerFull'; Urls = @('https://zoom.us/client/latest/ZoomInstallerFull.msi', 'https://zoom.us/client/latest/ZoomInstaller.msi') }
-        'TheDocumentFoundation.LibreOffice' = @{ Base = 'LibreOffice_Win_x86-64'; Urls = @('https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi', 'https://download.documentfoundation.org/libreoffice/stable/25.8.7/win/x86_64/LibreOffice_25.8.7_Win_x86-64.msi') }
+        'Zoom.Zoom'                         = @{ Base = 'ZoomInstallerFull'; Urls = @('https://zoom.us/client/latest/ZoomInstallerFull.msi', 'https://zoom.us/client/latest/ZoomInstallerFull.exe') }
+        'TheDocumentFoundation.LibreOffice' = @{ Base = 'LibreOffice_Win_x86-64'; Urls = @('https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi', 'https://download.documentfoundation.org/libreoffice/stable/26.2.7/win/x86_64/LibreOffice_26.2.7_Win_x86-64.msi', 'https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/win/x86_64/LibreOffice_26.8.3.1_Win_x86-64.msi') }
     }
     $entry = if ($WingetId -and $mappa.ContainsKey($WingetId)) { $mappa[$WingetId] } else { $null }
     if (-not $entry) { return $false }
@@ -6116,8 +6116,9 @@ function Invoke-PreparaUSBOffline {
             Nome      = "VLC Media Player (64-bit)"
             File      = "vlc-win64.exe"
             Urls      = @(
-                "https://download.videolan.org/pub/videolan/vlc/last/win64/vlc-3.0.21-win64.exe",
-                "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe"
+                "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.exe",
+                "https://get.videolan.org/vlc/3.0.24/win64/vlc-3.0.24-win64.exe?direct",
+                "https://videolan.mirror.garr.it/mirrors/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.exe"
             )
             MinSizeKB = 35000
             Categoria = "Base"
@@ -6126,8 +6127,8 @@ function Invoke-PreparaUSBOffline {
             Nome      = "Adobe Acrobat Reader (64-bit Italiano)"
             File      = "AcroRdrDCx64_it_IT.exe"
             Urls      = @(
-                "https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2500120744/AcroRdrDCx642500120744_MUI.exe",
-                "https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2400420243/AcroRdrDCx642400420243_MUI.exe"
+                "https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322075/AcroRdrDCx642600322075_it_IT.exe",
+                "https://ardownload2.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322075/AcroRdrDCx642600322075_MUI.exe"
             )
             MinSizeKB = 150000
             Categoria = "Base"
@@ -6136,9 +6137,9 @@ function Invoke-PreparaUSBOffline {
             Nome      = "7-Zip (64-bit MSI)"
             File      = "7z-x64.msi"
             Urls      = @(
-                "https://www.7-zip.org/a/7z2409-x64.msi",
-                "https://www.7-zip.org/a/7z2408-x64.msi",
-                "https://www.7-zip.org/a/7z2301-x64.msi"
+                "https://www.7-zip.org/a/7z2606-x64.msi",
+                "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+                "https://www.7-zip.org/a/7z2600-x64.msi"
             )
             MinSizeKB = 1500
             Categoria = "Base"
@@ -6165,8 +6166,7 @@ function Invoke-PreparaUSBOffline {
             Nome      = "Zoom Desktop Client Full (MSI)"
             File      = "ZoomInstallerFull.msi"
             Urls      = @(
-                "https://zoom.us/client/latest/ZoomInstallerFull.msi",
-                "https://zoom.us/client/latest/ZoomInstaller.msi"
+                "https://zoom.us/client/latest/ZoomInstallerFull.msi"
             )
             MinSizeKB = 30000
             Categoria = "Completo"
@@ -6176,7 +6176,6 @@ function Invoke-PreparaUSBOffline {
             File      = "aimp.exe"
             Urls      = @(
                 "https://aimp.ru/?do=download.file&id=3",
-                "https://aimp.ru/files/desktop/builds/aimp_5.40.2726_w64.exe",
                 "https://aimp.ru/?do=download.file&id=4"
             )
             MinSizeKB = 10000
@@ -6186,9 +6185,9 @@ function Invoke-PreparaUSBOffline {
             Nome      = "LibreOffice (64-bit Italiano)"
             File      = "LibreOffice_Win_x86-64.msi"
             Urls      = @(
-                "https://download.documentfoundation.org/libreoffice/stable/26.8.0/win/x86_64/LibreOffice_26.8.0_Win_x86-64.msi",
-                "https://download.documentfoundation.org/libreoffice/stable/26.2.6/win/x86_64/LibreOffice_26.2.6_Win_x86-64.msi",
-                "https://download.documentfoundation.org/libreoffice/stable/25.8.7/win/x86_64/LibreOffice_25.8.7_Win_x86-64.msi"
+                "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+                "https://download.documentfoundation.org/libreoffice/stable/26.2.7/win/x86_64/LibreOffice_26.2.7_Win_x86-64.msi",
+                "https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/win/x86_64/LibreOffice_26.8.3.1_Win_x86-64.msi"
             )
             MinSizeKB = 250000
             Categoria = "Completo"
@@ -6236,7 +6235,8 @@ function Invoke-PreparaUSBOffline {
             Nome      = "GIMP (Image Editor)"
             File      = "gimp-setup.exe"
             Urls      = @(
-                "https://download.gimp.org/gimp/v2.10/windows/gimp-2.10.38-setup.exe"
+                "https://download.gimp.org/gimp/v3.2/windows/gimp-3.2.8-setup.exe",
+                "https://download.gimp.org/gimp/v3.0/windows/gimp-3.0.8-setup.exe"
             )
             MinSizeKB = 250000
             Categoria = "Completo"
@@ -6245,6 +6245,7 @@ function Invoke-PreparaUSBOffline {
             Nome      = "Steam Setup"
             File      = "SteamSetup.exe"
             Urls      = @(
+                "https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe",
                 "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe"
             )
             MinSizeKB = 2000
@@ -6254,6 +6255,7 @@ function Invoke-PreparaUSBOffline {
             Nome      = "Discord"
             File      = "DiscordSetup.exe"
             Urls      = @(
+                "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64",
                 "https://discord.com/api/download?platform=win"
             )
             MinSizeKB = 80000

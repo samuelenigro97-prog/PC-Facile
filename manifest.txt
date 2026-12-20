@@ -1,15 +1,15 @@
 # manifest.txt - file della chiavetta PC Facile con il loro SHA256.
 # Generato da tools/aggiorna-manifest.ps1: NON modificare a mano.
 # Include i file Wi-Fi del negozio (wifi/wifi.txt, wifi/UNIEURO_EXPO.xml).
-d7e4618bd854f895ef2b16e561e45008b4699b90195d4c330f6a9db9e0b6436a  setup-pc.ps1
-4af99bc3c93707073200b4bd2bb998c08848a46af861ec0c71368aa40de4a0b5  setup-pc.ps1.sha256
+115dbe17747e6bc912603e0c3bdb991c62d9c5666ee0caa660d80f79dcf3588c  setup-pc.ps1
+f3dcf2513d0a2ba348b128dbd0c5fa668e09d9343f9b9e8a6285ea52b2ea962f  setup-pc.ps1.sha256
 5483b8454fc292a0f8525eb2c1603fe36e4893e60339af757a53b05939cf6e25  PC Facile Windows.bat
 141061b9f3ead2b814404cafe56a32c1bb3f5bd5c2e966a2edcc4b0fbf93928d  Post Vendita.bat
 78295f55b371691415873c806a75f44eef8c5381dd1bb9741b06db64b79d6e6c  PC Facile Mac.command
-d6eb82a3c669f1c288df9cc68fb0288134faa9d7150d95d50e0994117d4f2d90  PC Facile Chromebook.html
+79a59820f1a7305a27f68c940ceba02d5b7dba18345f8dea17d5f641473535fd  PC Facile Chromebook.html
 8a9a1f17257c0641e8f441f1801ed3e3276555856d11475311958aa0b5af9706  Scarica Ultima Versione.url
-c7764f4db7df5767fef2c2e76437e4afeb0029cd5a9bb70425a92aacc6f4e689  setup-mac.sh
-6aaa230ac39259f5a8751e1e03d42d3fe8a1d5c426e90096d81377251953b9bb  setup-mac.sh.sha256
+52dda7846e2efeb20d56e30c21c325ea57a8bdc52b4b59b43b262935c9f3f451  setup-mac.sh
+9929bb9487cba07f62c35d04f4b10277a76e600580b63214622c07a43919a091  setup-mac.sh.sha256
 78471ab05dea87005a0ad50056b138f883b8e37f8d5714804f040d64e3552af7  LEGGIMI.md
 3e9f03fe65bcddd6c83f2b9a48c0130559026a266f2e46ff9c6bfaf8a7e95029  wifi/wifi.txt
 d40590cc7510eb7816230df833b3e10283121ae35f00ccecaf879088828b0107  wifi/UNIEURO_EXPO.xml

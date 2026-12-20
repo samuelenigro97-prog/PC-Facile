@@ -41,6 +41,16 @@ foreach ($script in @('setup-pc.ps1', 'setup-mac.sh')) {
 }
 
 # 2) Manifest (formato sha256sum: <hash><2 spazi><percorso>).
+# Conserva eventuali hash preesistenti dei file wifi/ se non presenti nel clone pubblico.
+$hashEsistenti = @{}
+$manifestPath = Join-Path $radice 'manifest.txt'
+if (Test-Path -LiteralPath $manifestPath) {
+    foreach ($riga in (Get-Content -LiteralPath $manifestPath)) {
+        if ($riga -match '^([0-9a-fA-F]{64})\s+(.+)$') {
+            $hashEsistenti[$Matches[2].Trim()] = $Matches[1].ToLower()
+        }
+    }
+}
 $righe = @(
     '# manifest.txt - file della chiavetta PC Facile con il loro SHA256.',
     '# Generato da tools/aggiorna-manifest.ps1: NON modificare a mano.',
@@ -48,8 +58,15 @@ $righe = @(
 )
 foreach ($f in $fileKit) {
     $p = Join-Path $radice $f
-    if (-not (Test-Path -LiteralPath $p)) { throw "File del kit mancante: $f" }
-    $righe += ('{0}  {1}' -f (Get-Sha256Minuscolo $p), ($f -replace '\\', '/'))
+    $chiave = $f -replace '\\', '/'
+    if (-not (Test-Path -LiteralPath $p)) {
+        if ($chiave -match '^(?i)wifi/' -and $hashEsistenti.ContainsKey($chiave)) {
+            $righe += ('{0}  {1}' -f $hashEsistenti[$chiave], $chiave)
+            continue
+        }
+        throw "File del kit mancante: $f"
+    }
+    $righe += ('{0}  {1}' -f (Get-Sha256Minuscolo $p), $chiave)
 }
-Write-TestoLF (Join-Path $radice 'manifest.txt') (($righe -join "`n") + "`n")
+Write-TestoLF $manifestPath (($righe -join "`n") + "`n")
 Write-Host "manifest.txt aggiornato ($($fileKit.Count) file)."

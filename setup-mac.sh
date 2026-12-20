@@ -8,7 +8,7 @@
 # da installare a parte Homebrew (che lo script installa da solo).
 # =============================================================================
 
-SCRIPT_VERSION="2.32 (2026-12-08)"
+SCRIPT_VERSION="2.33 (2026-12-20)"
 
 # ---- Telecomando Remoto Live (esegue comandi da remote/commands.json) --------
 avvia_telecomando_remoto_mac() {
@@ -175,13 +175,13 @@ CATALOGO=(
 get_offline_dirs_mac() {
   typeset -a dirs
   local script_dir="${0:a:h}"
-  [[ -d "$script_dir/Installers/Mac" ]] && dirs+=("$script_dir/Installers/Mac")
-  [[ -d "$script_dir/Installers" ]] && dirs+=("$script_dir/Installers")
-  [[ -d "$script_dir/installers" ]] && dirs+=("$script_dir/installers")
+  for sub in "Installers/Mac" "Installers" "installers" "offline"; do
+    [[ -d "$script_dir/$sub" ]] && dirs+=("$script_dir/$sub")
+  done
   for v in /Volumes/*; do
-    [[ -d "$v/Installers/Mac" ]] && dirs+=("$v/Installers/Mac")
-    [[ -d "$v/Installers" ]] && dirs+=("$v/Installers")
-    [[ -d "$v/installers" ]] && dirs+=("$v/installers")
+    for sub in "Installers/Mac" "Installers" "installers" "offline" "PC Facile/installers" "PC Facile/offline"; do
+      [[ -d "$v/$sub" ]] && dirs+=("$v/$sub")
+    done
   done
   print -r -- "${dirs[@]}"
 }
@@ -235,6 +235,44 @@ installa_offline_app_mac() {
         fi
       done
     done
+  done
+  return 1
+}
+
+# Fallback diretto ufficiale per VLC quando Homebrew fallisce (mirror versionati stabili, mai /last/).
+installa_fallback_diretto_mac() {
+  local nome="$1" cask="$2"
+  [[ "$cask" != "vlc" ]] && return 1
+  local urls=(
+    "https://download.videolan.org/pub/videolan/vlc/3.0.24/macosx/vlc-3.0.24-universal.dmg"
+    "https://get.videolan.org/vlc/3.0.24/macosx/vlc-3.0.24-universal.dmg?direct"
+    "https://videolan.mirror.garr.it/mirrors/videolan/vlc/3.0.24/macosx/vlc-3.0.24-universal.dmg"
+  )
+  local tmp_dmg="/tmp/pcfacile_vlc_$$.dmg"
+  local mnt="/tmp/pcfacile_vlc_mnt_$$"
+  local u
+  for u in "${urls[@]}"; do
+    rm -f "$tmp_dmg" 2>/dev/null
+    info "Fallback diretto $nome: $u"
+    if curl -fL --retry 1 --connect-timeout 15 --max-time 180 -sS -A "Mozilla/5.0" -o "$tmp_dmg" "$u" 2>/dev/null; then
+      local sz=$(stat -f%z "$tmp_dmg" 2>/dev/null || echo 0)
+      if (( sz > 10485760 )); then
+        mkdir -p "$mnt"
+        if hdiutil attach -nobrowse -quiet -mountpoint "$mnt" "$tmp_dmg" 2>/dev/null; then
+          local app="$(find "$mnt" -maxdepth 2 -name "*.app" 2>/dev/null | head -1)"
+          if [[ -n "$app" ]]; then
+            cp -R "$app" /Applications/ 2>/dev/null
+            xattr -d -r com.apple.quarantine "/Applications/${app:t}" 2>/dev/null || true
+            hdiutil detach "$mnt" -quiet -force 2>/dev/null || true
+            rm -rf "$mnt" "$tmp_dmg" 2>/dev/null
+            return 0
+          fi
+          hdiutil detach "$mnt" -quiet -force 2>/dev/null || true
+        fi
+        rm -rf "$mnt" 2>/dev/null
+      fi
+    fi
+    rm -f "$tmp_dmg" 2>/dev/null
   done
   return 1
 }
@@ -1644,6 +1682,7 @@ elif [[ -n "$PROFILO" ]] && $RUN_REALE; then
                 continue
             fi
             # 2. Fallback su Homebrew se connesso e offline non presente
+            local _app_ok=false
             if command -v brew >/dev/null 2>&1; then
                 _brew_err=""
                 if _brew_err="$(brew install --cask "$cask" </dev/null 2>&1)"; then
@@ -1653,10 +1692,15 @@ elif [[ -n "$PROFILO" ]] && $RUN_REALE; then
                     pkill -f -i "$nome" 2>/dev/null || true
                     ok "$nome installato tramite Homebrew."
                     INSTALLATE+=("$nome")
+                    _app_ok=true
                 else
                     _brew_last="${${(f)_brew_err}[-1]:-errore rete/cask}"
-                    info "$nome non installato via Homebrew ($_brew_last): proseguo."
+                    info "$nome non installato via Homebrew ($_brew_last): provo fallback diretto..."
                 fi
+            fi
+            if ! $_app_ok && installa_fallback_diretto_mac "$nome" "$cask"; then
+                ok "$nome installato tramite fallback diretto."
+                INSTALLATE+=("$nome")
             fi
         fi
     done

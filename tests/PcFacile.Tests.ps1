@@ -1579,3 +1579,67 @@ Describe 'Rimozione antivirus di prova (MCPR)' {
         $script:Src | Should -Match '''azione'''
     }
 }
+
+Describe 'Audit URL diretti (anti-degrado /last/ e /latest/, fallback VLC)' {
+    BeforeAll {
+        $script:RadiceUrl = Split-Path $PSScriptRoot -Parent
+        $script:FileConUrl = @(
+            'setup-pc.ps1',
+            'setup-mac.sh',
+            'PC Facile Chromebook.html'
+        )
+    }
+    It 'nessun URL in setup-pc.ps1, setup-mac.sh o Chromebook combina /last/ o /latest/ con una versione nel filename' {
+        $violazioni = @()
+        foreach ($rel in $script:FileConUrl) {
+            $testo = [System.IO.File]::ReadAllText((Join-Path $script:RadiceUrl $rel))
+            foreach ($m in [regex]::Matches($testo, 'https?://[^\s"''<>`)\]]+')) {
+                $u = $m.Value.TrimEnd(',', ';', '.')
+                $senzaQuery = ($u -split '[?#]')[0]
+                if ($senzaQuery -match '(?i)/(last|latest)/') {
+                    $fileName = ($senzaQuery -split '/')[-1]
+                    if ($fileName -match '(?i)(?:\d+\.\d+|\b7z\d{4}\b|\d{4,}|[-_.]v\d+)') {
+                        $violazioni += "${rel}: $u"
+                    }
+                }
+            }
+        }
+        $violazioni | Should -BeNullOrEmpty
+    }
+    It 'ogni URL get.videolan.org include ?direct per scaricare il binario e non la pagina HTML' {
+        $senzaDirect = @()
+        foreach ($rel in @('setup-pc.ps1', 'setup-mac.sh')) {
+            $testo = [System.IO.File]::ReadAllText((Join-Path $script:RadiceUrl $rel))
+            foreach ($m in [regex]::Matches($testo, 'https?://get\.videolan\.org/[^\s"''<>`)\]]+')) {
+                $u = $m.Value.TrimEnd(',', ';', '.')
+                if ($u -notmatch '\?direct($|&)') {
+                    $senzaDirect += "${rel}: $u"
+                }
+            }
+        }
+        $senzaDirect | Should -BeNullOrEmpty
+    }
+    It 'VLC usa archivio versionato stabile + mirror su Windows (fallback e catalogo offline) e su Mac' {
+        $ps1 = [System.IO.File]::ReadAllText((Join-Path $script:RadiceUrl 'setup-pc.ps1'))
+        $mac = [System.IO.File]::ReadAllText((Join-Path $script:RadiceUrl 'setup-mac.sh'))
+        $ps1 | Should -Not -Match 'vlc/last/win64/vlc-'
+        $ps1 | Should -Not -Match 'vlc-3\.0\.21'
+        ([regex]::Matches($ps1, 'download\.videolan\.org/pub/videolan/vlc/3\.0\.24/win64/vlc-3\.0\.24-win64\.exe')).Count | Should -BeGreaterOrEqual 2
+        ([regex]::Matches($ps1, 'get\.videolan\.org/vlc/3\.0\.24/win64/vlc-3\.0\.24-win64\.exe\?direct')).Count | Should -BeGreaterOrEqual 2
+        $mac | Should -Match 'installa_fallback_diretto_mac'
+        $mac | Should -Match 'download\.videolan\.org/pub/videolan/vlc/3\.0\.24/macosx/vlc-3\.0\.24-universal\.dmg'
+        $mac | Should -Match 'get\.videolan\.org/vlc/3\.0\.24/macosx/vlc-3\.0\.24-universal\.dmg\?direct'
+    }
+    It 'nessun URL noto rotto o obsoleto dall''audit resta in setup-pc.ps1' {
+        $ps1 = [System.IO.File]::ReadAllText((Join-Path $script:RadiceUrl 'setup-pc.ps1'))
+        foreach ($rotto in @(
+            'zoom\.us/client/latest/ZoomInstaller\.msi',
+            'aimp_5\.40\.2726_w64\.exe',
+            'LibreOffice_26\.8\.0_Win_x86-64\.msi',
+            'LibreOffice_26\.2\.6_Win_x86-64\.msi',
+            'gimp-2\.10\.38-setup\.exe'
+        )) {
+            $ps1 | Should -Not -Match $rotto
+        }
+    }
+}

@@ -2,6 +2,22 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [13.30.11] - 2026-12-20
+
+### Corretto — Fallback VLC e audit completo URL diretti (Win / Mac / Chromebook)
+- **VLC (`setup-pc.ps1`)**: rimosso l'URL deperibile `/pub/videolan/vlc/last/win64/vlc-3.0.21-win64.exe` e il link `get.videolan.org` senza `?direct` (restituiva pagina HTML) da `Install-AppDirectFallback` e `Invoke-PreparaUSBOffline`, sostituiti con path archivio versionati stabili `vlc 3.0.24` (`download.videolan.org`, `get.videolan.org/...?direct` e mirror italiano `videolan.mirror.garr.it`).
+- **Audit URL diretti (`setup-pc.ps1`)**: riparati tutti gli URL rotti (404/403) e aggiornati quelli obsoleti in fallback diretto e catalogo offline:
+  - **7-Zip**: `24.09`/`24.08`/`23.01` → `26.06` (`7-zip.org` + mirror GitHub `ip7z/7zip` + riserva `26.00`).
+  - **GIMP**: `3.0.8`/`2.10.38` → `3.2.8` con riserva `3.0.8`.
+  - **Adobe Acrobat Reader**: allineato a `2600322075` 64-bit Italiano (`_it_IT.exe`) + `_MUI.exe` in entrambi i cataloghi.
+  - **LibreOffice**: rimossi `26.8.0` e `26.2.6` (404), aggiornati a `26.8.3` / `26.2.7` + archivio permanente `downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/`.
+  - **AIMP**: rimosso build `5.40.2726` (404), mantenuti endpoint dinamici ufficiali `id=3` (x64) e `id=4` (x86).
+  - **Zoom**: rimosso `ZoomInstaller.msi` (403 Forbidden), affiancato `ZoomInstallerFull.exe` al `.msi` nel fallback.
+  - **Steam & Discord**: allineati doppio CDN (`fastly` + `akamai`) e installer Discord x64 anche nel catalogo offline.
+- **Parità Mac (`setup-mac.sh` v2.33)**: estesa la scansione offline USB alle cartelle `offline` e `PC Facile/` e aggiunto `installa_fallback_diretto_mac` per VLC (`vlc-3.0.24-universal.dmg` sugli stessi 3 mirror stabili) quando Homebrew fallisce.
+- **Parità Chromebook (`PC Facile Chromebook.html`)**: verificato che tutti gli URL del catalogo siano link store/web-app non deperibili e allineata la versione a `v13.30.11`.
+- **Test Pester (`tests/PcFacile.Tests.ps1`)**: aggiunti test di regressione che vietano URL con `/last/` o `/latest/` insieme a una versione nel filename su Windows, Mac e Chromebook, verificano `?direct` su `get.videolan.org` e bloccano il ritorno degli URL rotti rimossi.
+
 ## [13.5.3] - 2026-11-09
 
 ### Modificato — Accessibilità e Design Pannello Operatore (Impeccable)
